@@ -227,6 +227,26 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("rotas da API (banco de testes)
       expect(cabecalho).not.toMatch(/CPF/i);
     });
   });
+  describe("evolução por colaborador (Dashboard)", () => {
+    it("devolve os meses pedidos, do mais antigo ao mais novo; a operadora só vê a própria linha", async () => {
+      const gestor = await req("GET", "/api/relatorios/evolucao?mes=2026-11&meses=3", { cookie: sessao.gestor });
+      expect(gestor.status).toBe(200);
+      expect(gestor.corpo.map((m: { mes: string }) => m.mes)).toEqual(["2026-09", "2026-10", "2026-11"]);
+
+      const eu = (await req("GET", "/api/auth/eu", { cookie: sessao.operadoraA })).corpo;
+      const op = await req("GET", "/api/relatorios/evolucao?meses=6", { cookie: sessao.operadoraA });
+      expect(op.status).toBe(200);
+      expect(op.corpo).toHaveLength(6);
+      for (const m of op.corpo) {
+        for (const linha of m.porOperadora) expect(linha.operadora.id).toBe(eu.id);
+      }
+    });
+
+    it("recusa mais de 12 meses", async () => {
+      expect((await req("GET", "/api/relatorios/evolucao?meses=24", { cookie: sessao.gestor })).status).toBe(400);
+    });
+  });
+
   describe("LGPD", () => {
     /** Ações registradas na auditoria até agora (página grande o bastante para o banco de testes). */
     async function acoesAuditadas(): Promise<string[]> {

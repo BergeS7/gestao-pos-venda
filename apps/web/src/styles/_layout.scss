@@ -272,6 +272,85 @@
   height: 280px;
 }
 
+// ---------- Gráficos por colaborador (components/dashboard/) ----------
+// Ranking de taxas: nome | trilho com a barra e o traço da equipe | valor
+.ranking-taxas {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  border-collapse: separate;
+  border-spacing: 0 6px; // respiro entre as linhas
+
+  .ranking-nome {
+    font-weight: 400;
+    white-space: nowrap;
+    padding-right: 0.75rem;
+    width: 1%;
+  }
+  .ranking-trilho-celula {
+    width: 100%;
+  }
+  .ranking-valor {
+    white-space: nowrap;
+    padding-left: 0.75rem;
+    text-align: right;
+  }
+}
+
+// Trilho cinza claro de 0% a 100%; a barra cresce da esquerda
+.ranking-trilho {
+  position: relative;
+  height: 16px;
+  background: #f3f3f3;
+  border-radius: 4px;
+}
+.ranking-barra {
+  height: 100%;
+  background: #d43c3c; // vermelho da marca (CORES_FUNIL.falou)
+  border-radius: 0 4px 4px 0; // ponta arredondada, base reta
+  &.abaixo {
+    background: #9a9a9a; // abaixo da equipe: cinza (ênfase em quem está acima)
+  }
+}
+// Traço da taxa da equipe, por cima da barra
+.ranking-equipe {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #1f1f1f;
+}
+// O mesmo traço, pequeno, no texto que explica o gráfico
+.ranking-legenda-equipe {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  vertical-align: -1px;
+  background: #1f1f1f;
+}
+
+// Mapa de causas: células numéricas centralizadas, sem borda (o tom separa)
+.mapa-causas {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  caption {
+    caption-side: top;
+    padding-top: 0;
+  }
+  .mapa-motivo {
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-align: center;
+    vertical-align: bottom;
+    min-width: 5.5rem;
+  }
+  .mapa-celula {
+    text-align: center;
+    border: 2px solid #ffffff; // vão branco entre as células
+    border-radius: 4px;
+  }
+}
+
 // Tabelas de números: algarismos de largura igual, para as colunas alinharem
 .tabela-producao {
   font-variant-numeric: tabular-nums;

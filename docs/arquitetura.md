@@ -162,7 +162,8 @@ gestao-pos-venda/
 │           │   ├── agenda/       Seção da Agenda do dia (lista com atalhos de ligar e WhatsApp)
 │           │   ├── importacao/   Cards de números, tabelas da prévia e histórico de importações
 │           │   ├── atendimentos/ Formulário "Registrar contato" e histórico
-│           │   ├── dashboard/    Cards, gráficos (funil e causas) e tabelas de produção
+│           │   ├── dashboard/    Cards, gráficos (funil e causas) e tabelas de produção; por colaborador:
+│           │   │                 RankingTaxas (medidores), GraficoEvolucao (linhas, 6 meses), MapaCausas (calor)
 │           │   └── usuarios/     Formulário de usuário, senha provisória, auditoria
 │           ├── hooks/
 │           │   └── useDebounce.ts Espera parar de digitar antes de buscar
@@ -171,7 +172,7 @@ gestao-pos-venda/
 │           │   ├── api.ts        Funções para chamar a API + tipos das respostas
 │           │   ├── permissoes.ts O que cada perfil pode fazer (espelha a API)
 │           │   ├── senhas.ts     Regra de senha e gerador de senha provisória
-│           │   ├── graficos.ts   Peças do Chart.js e cores dos gráficos
+│           │   ├── graficos.ts   Peças do Chart.js e cores: funil, paleta por colaborador (fixa por pessoa), calor
 │           │   └── formatar.ts   Datas, celular, km, plural, %, mês e cores das situações
 │           └── styles/
 │               ├── main.scss     Junta tudo, na ordem certa

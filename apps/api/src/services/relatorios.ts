@@ -33,6 +33,9 @@
  *  - intervaloDoMes   → início e fim do mês em UTC
  *  - montarRelatorio  → cálculo PURO (sem banco): fácil de conferir à mão
  *  - relatorioProducao→ busca as ligações do mês no banco e chama montarRelatorio
+ *  - mesesAte          → os N meses que terminam num mês (puro)
+ *  - evolucaoProducao → o relatório de vários meses seguidos, resumido por
+ *                       operadora (gráfico "Evolução por colaborador")
  */
 
 import { prisma } from "../db/prisma.js";
@@ -297,4 +300,35 @@ export async function relatorioProducao(filtros: FiltrosRelatorio): Promise<Rela
     registros.map((r) => ({ ...r, motivo: r.motivo?.descricao ?? null })),
     filtros.operador,
   );
+}
+
+// ---------------------------------------------------------------------------
+// Evolução de vários meses (gráfico "Evolução por colaborador")
+// ---------------------------------------------------------------------------
+
+/**
+ * Os `n` meses que terminam em `mes`, do mais antigo para o mais novo.
+ * Ex.: mesesAte("2026-02", 3) → ["2025-12", "2026-01", "2026-02"].
+ */
+export function mesesAte(mes: string, n: number): string[] {
+  const [ano, m] = mes.split("-").map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(ano, m - 1 - (n - 1 - i), 1));
+    return d.toISOString().slice(0, 7);
+  });
+}
+
+/** Um mês da evolução: o total da equipe e a linha de cada operadora. */
+export type MesEvolucao = { mes: string; total: Contagem; porOperadora: Relatorio["porOperadora"] };
+
+/**
+ * O relatório de produção de `meses` meses seguidos, terminando em filtros.mes,
+ * com a mesma regra de contagem do relatório mensal (cada mês é contado à parte).
+ * Até 12 meses (schemas/relatorios.ts): cada mês é uma consulta ao banco.
+ * Devolve só o total e as linhas por operadora, que é o que o gráfico usa.
+ */
+export async function evolucaoProducao(filtros: FiltrosRelatorio, meses: number): Promise<MesEvolucao[]> {
+  const lista = mesesAte(filtros.mes, meses);
+  const relatorios = await Promise.all(lista.map((mes) => relatorioProducao({ ...filtros, mes })));
+  return relatorios.map((r) => ({ mes: r.mes, total: r.total, porOperadora: r.porOperadora }));
 }

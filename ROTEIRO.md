@@ -172,7 +172,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 ---
 
 ## Etapa 11 — Qualidade e publicação
-- [x] Testes automáticos com `vitest` nos dois apps (105 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos)
+- [x] Testes automáticos com `vitest` nos dois apps (108 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos)
 - [x] Testes da regra de cruzamento, a parte mais crítica (`services/importacao/cruzamento.test.ts` com os arquivos de `db/seed/`, mais os testes de rota da importação)
 - [x] Lint e Prettier nos dois apps. O lint usa **oxlint** em vez de ESLint: o plugin de TypeScript do ESLint ainda não funciona com o TypeScript 7 (compilador nativo) usado no projeto; o oxlint aplica as mesmas regras. Avisos bloqueiam o `npm run check`
 - [x] Rotina de backup do banco (`npm run db:backup`) e teste de restauração (`npm run db:testar-backup`), testados localmente

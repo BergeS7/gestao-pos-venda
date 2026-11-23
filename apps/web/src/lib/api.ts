@@ -347,6 +347,9 @@ export type Relatorio = {
   causasResumo: { motivo: string; quantidade: number; percentual: number }[]
 }
 
+/** Um mês da evolução (GET /api/relatorios/evolucao): total da equipe e linha de cada operadora. */
+export type MesEvolucao = { mes: string; total: Contagem; porOperadora: Relatorio['porOperadora'] }
+
 // ---------------------------------------------------------------------------
 // Agenda do dia — espelha services/agenda.ts da API
 // ---------------------------------------------------------------------------

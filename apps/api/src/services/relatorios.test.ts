@@ -10,8 +10,8 @@
  */
 
 import { strict as assert } from "node:assert";
-import { describe, it } from "vitest";
-import { intervaloDoMes, montarRelatorio, type LigacaoRelatorio } from "./relatorios.js";
+import { describe, expect, it } from "vitest";
+import { intervaloDoMes, mesesAte, montarRelatorio, type LigacaoRelatorio } from "./relatorios.js";
 
 // ---------------------------------------------------------------------------
 // Mês fictício (nomes inventados)
@@ -177,5 +177,12 @@ describe("relatório de produção (outubro/2026 fictício)", () => {
     const soAna = montarRelatorio("2026-10", doMes, ANA.id);
     assert.deepEqual(numeros(soAna.total), [4, 3, 2, 1]); // R6 é da Bia, mesmo com ligação da Ana
     assert.equal(soAna.porOperadora.length, 1);
+  });
+});
+
+describe("mesesAte (evolução por colaborador)", () => {
+  it("conta para trás, atravessando o ano, do mais antigo ao mais novo", () => {
+    expect(mesesAte("2026-02", 3)).toEqual(["2025-12", "2026-01", "2026-02"]);
+    expect(mesesAte("2026-11", 1)).toEqual(["2026-11"]);
   });
 });

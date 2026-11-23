@@ -7,6 +7,7 @@
  * |--------|----------------------|---------------------------------------------|-----------|
  * | GET    | /producao            | Relatório do mês em JSON (tela Dashboard)   | todos*    |
  * | GET    | /producao/exportar   | O mesmo relatório em Excel (.xlsx)          | todos*    |
+ * | GET    | /evolucao            | Vários meses seguidos, por operadora        | todos*    |
  *
  * Query (todos opcionais): mes (AAAA-MM, padrão mês atual), unidade (sigla),
  * operador (id).
@@ -21,8 +22,8 @@ import { Router, type Request } from "express";
 import { Perfil } from "../generated/prisma/client.js";
 import { usuarioLogado } from "../middleware/auth.js";
 import { validar } from "../lib/validar.js";
-import { relatorioSchema, type FiltrosRelatorio } from "../schemas/relatorios.js";
-import { relatorioProducao } from "../services/relatorios.js";
+import { evolucaoSchema, relatorioSchema, type FiltrosRelatorio } from "../schemas/relatorios.js";
+import { evolucaoProducao, relatorioProducao } from "../services/relatorios.js";
 import { gerarExcelProducao } from "../services/relatoriosExcel.js";
 
 export const relatoriosRouter = Router();
@@ -58,4 +59,16 @@ relatoriosRouter.get("/producao/exportar", async (req, res) => {
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename="${nome}"`);
   res.send(arquivo);
+});
+
+/**
+ * GET /api/relatorios/evolucao?mes=2026-11&meses=6 (+ unidade, operador)
+ * → [{ mes, total, porOperadora }] do mais antigo ao mais novo, terminando em `mes`.
+ * A operadora recebe só a própria linha, como no relatório do mês.
+ */
+relatoriosRouter.get("/evolucao", async (req, res) => {
+  const { meses, ...resto } = validar(evolucaoSchema, req.query);
+  const usuario = usuarioLogado(req);
+  const filtros = usuario.perfil === Perfil.OPERADORA ? { ...resto, operador: usuario.id } : resto;
+  res.json(await evolucaoProducao(filtros, meses));
 });

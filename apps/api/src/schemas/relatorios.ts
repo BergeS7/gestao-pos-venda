@@ -28,5 +28,13 @@ export const relatorioSchema = z.object({
   operador: opcional(z.coerce.number().int().positive()),
 });
 
+/** Evolução: os mesmos filtros + quantos meses mostrar (padrão 6, de 2 a 12). */
+export const evolucaoSchema = relatorioSchema.extend({
+  meses: z.preprocess(
+    (v) => (v === "" || v === undefined ? 6 : v),
+    z.coerce.number().int().min(2).max(12, { message: "meses deve ser de 2 a 12" }),
+  ),
+});
+
 /** Filtros já validados. */
 export type FiltrosRelatorio = z.infer<typeof relatorioSchema>;

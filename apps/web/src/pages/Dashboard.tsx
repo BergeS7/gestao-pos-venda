@@ -11,11 +11,15 @@
  *    dá para recarregar ou mandar o link sem perder o filtro);
  *  - 4 cards: total, falou, agendados e concluídos, com as taxas;
  *  - gráfico do funil por operadora e gráfico das causas de "não agendou";
+ *  - POR COLABORADOR: taxas em ranking (contato, agendamento, conclusão, com a
+ *    marca da equipe), evolução dos últimos 6 meses (GET /api/relatorios/evolucao)
+ *    e mapa de calor das causas (colaborador × motivo);
  *  - tabelas: operadora × unidade, por unidade, ranking por operadora e causas;
  *  - "Exportar Excel": baixa o mesmo relatório em .xlsx.
  *
  * Por perfil: a OPERADORA vê só os próprios números (a API garante; aqui o
- * filtro de operadora e as colunas de operadora somem).
+ * filtro de operadora e as colunas de operadora somem). Dos gráficos por
+ * colaborador, ela vê só a própria evolução.
  */
 
 import { useEffect, useMemo, useState } from 'react'
@@ -24,7 +28,10 @@ import { useAuth } from '../auth/contexto.ts'
 import PageHeader from '../components/PageHeader.tsx'
 import CardsIndicadores from '../components/dashboard/CardsIndicadores.tsx'
 import GraficoCausas from '../components/dashboard/GraficoCausas.tsx'
+import GraficoEvolucao from '../components/dashboard/GraficoEvolucao.tsx'
 import GraficoProducao from '../components/dashboard/GraficoProducao.tsx'
+import MapaCausas from '../components/dashboard/MapaCausas.tsx'
+import RankingTaxas from '../components/dashboard/RankingTaxas.tsx'
 import TabelaCausas from '../components/dashboard/TabelaCausas.tsx'
 import TabelaContagens from '../components/dashboard/TabelaContagens.tsx'
 import { apiGet, montarQuery, type Operadora, type Relatorio, type Unidade } from '../lib/api.ts'
@@ -107,6 +114,12 @@ export default function Dashboard() {
   }, [chave])
 
   const relatorio = resultado && 'relatorio' in resultado ? resultado.relatorio : undefined
+
+  /** Ordem fixa das cores por colaborador: a lista completa de operadoras, por nome. */
+  const ordemCores = useMemo(
+    () => [...operadoras].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((o) => o.id),
+    [operadoras],
+  )
   const vazio = relatorio?.total.total === 0
 
   return (
@@ -240,6 +253,39 @@ export default function Dashboard() {
               </div>
             )}
           </div>
+
+          {/* ---------- Por colaborador ---------- */}
+          <div className="row g-3 mb-3">
+            {verTodas && relatorio.porOperadora.length > 1 && (
+              <div className="col-12 col-xl-5">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body">
+                    <h2 className="h6 mb-1">Taxas por colaborador</h2>
+                    <RankingTaxas porOperadora={relatorio.porOperadora} total={relatorio.total} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className={verTodas && relatorio.porOperadora.length > 1 ? 'col-12 col-xl-7' : 'col-12'}>
+              <div className="card border-0 shadow-sm h-100">
+                <div className="card-body">
+                  <h2 className="h6 mb-3">
+                    {verTodas ? 'Evolução por colaborador' : 'Sua evolução'} (últimos 6 meses)
+                  </h2>
+                  <GraficoEvolucao mes={mes} unidade={unidade} operador={operador} ordemCores={ordemCores} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {verTodas && relatorio.causas.length > 0 && (
+            <div className="card border-0 shadow-sm mb-3">
+              <div className="card-body">
+                <h2 className="h6 mb-2">Por que não agendaram, por colaborador</h2>
+                <MapaCausas causas={relatorio.causas} />
+              </div>
+            </div>
+          )}
 
           {verTodas && (
             <div className="card border-0 shadow-sm mb-3">

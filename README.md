@@ -93,6 +93,11 @@ Reproduz o relatório de produção atual, mas calculado automaticamente:
 - Rankings: **% contato** (falou ÷ total), **% agendamento** (agendados ÷ falou), **% conclusão** (concluídos ÷ agendados), **% concluídos da base por unidade**.
 - **Causas de não agendamento** por operadora × unidade, com %.
 - Filtros por mês, unidade e operadora; exportação em Excel.
+- **Gráficos por colaborador:**
+  - **Taxas por colaborador:** ranking de contato, agendamento ou conclusão, com a marca da equipe; quem está abaixo da equipe aparece em cinza.
+  - **Evolução por colaborador:** linhas dos últimos 6 meses (clientes trabalhados, agendados, % de contato ou % de agendamento), uma cor fixa por pessoa e a linha da equipe nas taxas.
+  - **Por que não agendaram, por colaborador:** mapa de calor colaborador × motivo.
+  - A operadora vê a própria evolução.
 - Cada cliente (revisão) conta uma vez no mês, mesmo com várias ligações. A regra completa está em [docs/regras-de-negocio.md, seção 5.1](docs/regras-de-negocio.md).
 - A operadora vê só os próprios números.
 
@@ -333,6 +338,7 @@ Todas as rotas, menos `/api/health` e `/api/auth/*`, exigem login. Sem login a r
 | `POST /api/revisoes/distribuir` | Corpo `{ operadorIds, filtros }`: divide em partes iguais as revisões sem operadora do filtro |
 | `GET /api/relatorios/producao` | Relatório mensal de produção (Dashboard). Aceita `mes` (AAAA-MM, padrão: mês atual), `unidade` e `operador`. A operadora recebe só os próprios números |
 | `GET /api/relatorios/producao/exportar` | O mesmo relatório em Excel (`producao-AAAA-MM.xlsx`, 4 abas, só contagens) |
+| `GET /api/relatorios/evolucao` | Vários meses seguidos (`meses`, de 2 a 12, padrão 6) terminando em `mes`: total e linha de cada operadora por mês. Mesmos filtros; a operadora recebe só a própria linha |
 | `GET /api/unidades` | Unidades (STI, ZDC, BRT) |
 | `GET /api/operadoras` | Operadoras ativas (sem e-mail) |
 | `GET /api/motivos` | Motivos de não agendamento, com a `acao` de cada um |
