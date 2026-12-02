@@ -60,6 +60,10 @@ Menu **Agenda do dia**. Mostra o que fazer hoje, em blocos:
 
 Os números no alto levam direto a cada bloco. Em cada cliente há atalhos para **ligar**, abrir o **WhatsApp** e abrir a **tela do cliente**.
 
+**WhatsApp sem abrir uma aba a cada cliente:** instale o **WhatsApp para Windows** (Microsoft Store), entre com o número da empresa e deixe-o aberto. Na Agenda (ou na tela do cliente), em **"Abrir WhatsApp no"**, escolha **Aplicativo**. A partir daí, cada clique no botão do WhatsApp mostra a conversa do cliente na mesma janela do aplicativo. A escolha fica guardada no seu computador. No celular, ou sem o aplicativo, use **Navegador** (abre o WhatsApp Web numa aba nova).
+
+> Por que o WhatsApp Web no navegador não reaproveita a aba: por segurança, ele não deixa outro site controlar a aba dele. Por isso a solução é o aplicativo.
+
 ### 2.2 Registrar uma ligação
 Na tela do cliente (clique no nome, na agenda ou na fila), no bloco **Registrar contato**:
 

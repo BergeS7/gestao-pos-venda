@@ -16,6 +16,8 @@
  * Por perfil: a OPERADORA vê só a própria carteira (a API garante). Gestor,
  * Diretoria e Admin veem todas e podem filtrar por operadora e unidade.
  * Os filtros ficam na URL, como na fila e no Dashboard.
+ * "Abrir WhatsApp no": aplicativo do computador (mesma janela) ou navegador
+ * (aba nova), escolhido por cada pessoa (lib/whatsapp.ts).
  */
 
 import { useEffect, useState } from 'react'
@@ -23,6 +25,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/contexto.ts'
 import PageHeader from '../components/PageHeader.tsx'
 import SecaoAgenda from '../components/agenda/SecaoAgenda.tsx'
+import EscolhaWhatsApp from '../components/whatsapp/EscolhaWhatsApp.tsx'
 import { apiGet, montarQuery, type Agenda, type ChaveSecaoAgenda, type Operadora, type Unidade } from '../lib/api.ts'
 import { diaPorExtenso, plural } from '../lib/formatar.ts'
 import { pode } from '../lib/permissoes.ts'
@@ -207,6 +210,11 @@ export default function AgendaDoDia() {
           </div>
         </div>
       )}
+
+      {/* Onde abrir o WhatsApp: aplicativo (mesma janela) ou navegador (aba nova) */}
+      <div className="mb-3">
+        <EscolhaWhatsApp />
+      </div>
 
       {carregando && !agenda && (
         <div className="text-secondary py-4">

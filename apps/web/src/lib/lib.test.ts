@@ -25,6 +25,7 @@ import {
 import { destinoDepoisDoLogin } from './navegacao.ts'
 import { pode, type Permissao } from './permissoes.ts'
 import { gerarSenhaProvisoria, problemaDaSenha } from './senhas.ts'
+import { linkWhatsApp } from './whatsapp.ts'
 
 const usuario = (perfil: Perfil) => ({ id: 1, nome: 'Teste', perfil }) as UsuarioLogado
 
@@ -114,5 +115,12 @@ describe('formatar', () => {
     expect(plural(1, 'revisão', 'revisões')).toBe('1 revisão')
     expect(plural(1200, 'revisão', 'revisões')).toBe('1.200 revisões')
     expect(kmBR(12000)).toBe('12.000 km')
+  })
+})
+
+describe('whatsapp', () => {
+  it('aplicativo do computador ou WhatsApp Web', () => {
+    expect(linkWhatsApp('5598900000001', 'app')).toBe('whatsapp://send?phone=5598900000001')
+    expect(linkWhatsApp('5598900000001', 'web')).toBe('https://wa.me/5598900000001')
   })
 })

@@ -33,6 +33,8 @@ import {
   type RevisaoDetalhe as Detalhe,
 } from '../lib/api.ts'
 import { celularBR, celularWhatsApp, dataBR, diaBR, kmBR } from '../lib/formatar.ts'
+import BotaoWhatsApp from '../components/whatsapp/BotaoWhatsApp.tsx'
+import EscolhaWhatsApp from '../components/whatsapp/EscolhaWhatsApp.tsx'
 import { pode } from '../lib/permissoes.ts'
 
 /** Resultado da última busca, marcado com a chave (id + recarga) que o gerou. */
@@ -215,15 +217,13 @@ export default function RevisaoDetalhe() {
                         <i className="bi bi-telephone" aria-hidden="true" />
                       </a>
                       {whatsapp && (
-                        <a
+                        <BotaoWhatsApp
+                          numero={whatsapp}
+                          rotulo="Abrir conversa no WhatsApp"
                           className="btn btn-sm btn-outline-success"
-                          href={`https://wa.me/${whatsapp}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label="Abrir conversa no WhatsApp"
                         >
                           <i className="bi bi-whatsapp" aria-hidden="true" />
-                        </a>
+                        </BotaoWhatsApp>
                       )}
                     </span>
                   )}
@@ -231,6 +231,11 @@ export default function RevisaoDetalhe() {
                 <dt>Município</dt>
                 <dd>{cliente.municipio ?? '—'}</dd>
               </dl>
+              {whatsapp && (
+                <div className="mt-3 pt-2 border-top">
+                  <EscolhaWhatsApp />
+                </div>
+              )}
             </div>
           </div>
 

@@ -160,6 +160,7 @@ gestao-pos-venda/
 │           │   ├── Paginacao.tsx "1–20 de N" com anterior/próxima
 │           │   ├── revisoes/     Peças da fila: filtros, tabela, painel Distribuir
 │           │   ├── agenda/       Seção da Agenda do dia (lista com atalhos de ligar e WhatsApp)
+│           │   ├── whatsapp/     BotaoWhatsApp e EscolhaWhatsApp (aplicativo × navegador; lib/whatsapp.ts)
 │           │   ├── importacao/   Cards de números, tabelas da prévia e histórico de importações
 │           │   ├── atendimentos/ Formulário "Registrar contato" e histórico
 │           │   ├── dashboard/    Cards, gráficos (funil e causas) e tabelas de produção; por colaborador:

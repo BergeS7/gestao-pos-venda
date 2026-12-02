@@ -16,6 +16,7 @@
 import { Link } from 'react-router-dom'
 import type { Revisao } from '../../lib/api.ts'
 import { celularBR, celularWhatsApp, diaBR, diasAtras, kmBR, plural } from '../../lib/formatar.ts'
+import BotaoWhatsApp from '../whatsapp/BotaoWhatsApp.tsx'
 
 type Props = {
   /** Âncora da seção (os cards de resumo do topo apontam para ela). */
@@ -106,15 +107,13 @@ export default function SecaoAgenda({
                               >
                                 <i className="bi bi-telephone" aria-hidden="true" />
                               </a>
-                              <a
-                                href={`https://wa.me/${whatsapp}`}
-                                target="_blank"
-                                rel="noreferrer"
+                              <BotaoWhatsApp
+                                numero={whatsapp}
+                                rotulo={`WhatsApp de ${r.veiculo.cliente.nome}`}
                                 className="link-success"
-                                aria-label={`WhatsApp de ${r.veiculo.cliente.nome}`}
                               >
                                 <i className="bi bi-whatsapp" aria-hidden="true" />
-                              </a>
+                              </BotaoWhatsApp>
                             </>
                           )}
                         </div>
