@@ -182,6 +182,8 @@ gestao-pos-venda/
 │               └── _layout.scss  Estilos próprios (menu, topo, cards, gráficos, tabelas)
 │
 ├── db/seed/                      Arquivos FICTÍCIOS do Cloud para testar a importação (com os números esperados)
+├── extensao-whatsapp/            Extensão Chrome/Edge: conversa do RevisOn na MESMA aba do WhatsApp Web
+│                                 (manifest.json, servico.js, regras.js + testes; instalação no README de lá)
 ├── docs/                         Documentação
 │   ├── arquitetura.md            (este arquivo)
 │   ├── implantacao.md            Como publicar, produção e backups (Etapa 11)
@@ -307,6 +309,11 @@ Toda chamada seguinte: o navegador manda o cookie sozinho
 - **Mês no horário do Maranhão:** `intervaloDoMes("2026-10")` vai de 01/10 03:00 UTC a 01/11 03:00 UTC (UTC−3, sem horário de verão).
 - **Excel no servidor** (`services/relatoriosExcel.ts` → `exceljs`): as taxas vão como número com formato `0.0%`, para quem abrir poder ordenar e somar. Só contagens, nenhum dado de cliente.
 - **Operadora só vê os próprios números:** como na fila, a rota troca o filtro `operador` pelo id dela.
+
+### WhatsApp na mesma aba (extensão)
+- **Por que extensão:** o WhatsApp Web manda `Cross-Origin-Opener-Policy`, que corta o vínculo com a página que o abriu; o site não consegue achar nem reaproveitar a aba dele. Uma extensão enxerga as abas (`chrome.tabs`).
+- **Como:** o sistema abre `web.whatsapp.com/send?phone=…&origem=revison` (lib/whatsapp.ts). A extensão escuta `webNavigation.onBeforeNavigate` só para esse endereço, leva a aba do WhatsApp já aberta para a conversa e fecha a aba nova. Sem a marca, nada muda, então outros sites não são afetados.
+- **Sem servidor e sem dados:** não lê nem envia mensagens; permissões `tabs`, `webNavigation` e host `web.whatsapp.com`.
 
 ### Importação (Etapa 6)
 - **Duas fases:** a prévia lê, normaliza e cruza, e guarda as linhas normalizadas em `importacoes.previa` (JSON). A confirmação **refaz o cruzamento** com o banco atual e grava tudo numa transação (até 5 min). Uma trava (`updateMany` de PREVIA para CONFIRMADA) impede confirmar duas vezes.

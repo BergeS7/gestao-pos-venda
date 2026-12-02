@@ -130,6 +130,7 @@ Frontend:
 - [x] Marcar a revisão como **concluída** à mão (e reabrir)
 - [x] Concluir automaticamente pelo espelhamento do mês seguinte (Etapa 6: OS do mesmo km conclui a revisão aberta)
 - [x] **Agenda do dia** (`/agenda`, antes "Atendimentos"): ligar hoje (com atrasados), vêm hoje à oficina, agendados que ainda não vieram, buscar contato e ainda sem contato; filtros de unidade e operadora; a operadora vê só a carteira dela
+- [x] WhatsApp sem abrir uma aba por cliente: extensão **RevisOn WhatsApp** para Chrome/Edge ([extensao-whatsapp/](extensao-whatsapp/)) ou o aplicativo WhatsApp para Windows; copiar nome e celular de cada cliente ou de todos da página
 - [x] **Proteção contra sobrescrita:** gravar só se a `versao` não mudou; se mudou, responder 409, avisar o usuário e oferecer "Recarregar" sem perder o que foi digitado
 
 > Testado em duas abas: a segunda gravação é bloqueada com aviso, e o contato da primeira aparece depois de recarregar.

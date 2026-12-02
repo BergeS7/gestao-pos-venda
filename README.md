@@ -85,7 +85,7 @@ Cada tentativa fica no **histórico** do registro, em vez de virar uma linha nov
 | Buscar contato | Telefone não funciona |
 | Ainda sem contato | Ninguém ligou ainda |
 
-Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **aplicativo do computador** (link `whatsapp://`, mesma janela, sem abas novas) ou no **WhatsApp Web** (aba nova), conforme a escolha de cada pessoa em "Abrir WhatsApp no". Cada cliente tem um botão para copiar nome e celular, e "Copiar todos os contatos" copia os clientes da agenda (ou da página da fila) em ordem alfabética, um por linha. A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
+Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **WhatsApp Web** ou no **aplicativo do computador** (link `whatsapp://`), conforme a escolha de cada pessoa em "Abrir WhatsApp no". Com a extensão **RevisOn WhatsApp** ([extensao-whatsapp/](extensao-whatsapp/), Chrome e Edge), o WhatsApp Web usa sempre a mesma aba, sem abrir uma aba por cliente. Cada cliente tem um botão para copiar nome e celular, e "Copiar todos os contatos" copia os clientes da agenda (ou da página da fila) em ordem alfabética, um por linha. A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
 
 ### 2.4 Dashboard e produção mensal
 Reproduz o relatório de produção atual, mas calculado automaticamente:
@@ -247,6 +247,7 @@ Esse comando sobe **a API (porta 3333) e o frontend (porta 5173) juntos**, no me
 | `npm run build` | Compila a API e gera a versão de produção do frontend |
 | `npm run check` | Conferência antes do commit: formato (Prettier), lint (oxlint), tipos, testes e build dos dois apps |
 | `npm run test` | Só os testes automáticos (vitest) da API e do frontend |
+| `npm run test:extensao` | Testes da extensão RevisOn WhatsApp (`node --test`, também entram no `check`) |
 | `npm run format` | Formata o código com o Prettier (o VS Code já formata ao salvar) |
 | `npm run db:setup` / `db:migrate` / `db:seed` / `db:studio` | Atalhos para os comandos de banco da API |
 | `npm run db:backup` / `db:testar-backup` | Backup do banco e teste de restauração (ver [docs/implantacao.md](docs/implantacao.md)) |

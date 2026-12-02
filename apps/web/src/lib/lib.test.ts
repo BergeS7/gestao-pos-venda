@@ -122,7 +122,12 @@ describe('formatar', () => {
 describe('whatsapp', () => {
   it('aplicativo do computador ou WhatsApp Web', () => {
     expect(linkWhatsApp('5598900000001', 'app')).toBe('whatsapp://send?phone=5598900000001')
-    expect(linkWhatsApp('5598900000001', 'web')).toBe('https://wa.me/5598900000001')
+    // Computador: WhatsApp Web com a marca que a extensão "RevisOn WhatsApp" reconhece
+    expect(linkWhatsApp('5598900000001', 'web', false)).toBe(
+      'https://web.whatsapp.com/send?phone=5598900000001&origem=revison',
+    )
+    // Celular: wa.me abre o aplicativo do WhatsApp
+    expect(linkWhatsApp('5598900000001', 'web', true)).toBe('https://wa.me/5598900000001')
   })
 })
 

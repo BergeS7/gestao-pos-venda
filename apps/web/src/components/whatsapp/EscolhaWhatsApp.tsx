@@ -3,7 +3,9 @@
  *
  * Fica na Agenda do dia e na tela do cliente. A escolha vale para todos os
  * botões de WhatsApp do sistema, neste computador (lib/whatsapp.ts).
- * Quem escolhe "Aplicativo" precisa do WhatsApp para Windows instalado e logado.
+ *  - WhatsApp Web: com a extensão "RevisOn WhatsApp" (extensao-whatsapp/), usa
+ *    sempre a mesma aba; sem ela, abre uma aba nova a cada clique;
+ *  - Aplicativo: precisa do WhatsApp para Windows instalado e logado.
  */
 
 import { gravarModoWhatsApp, useModoWhatsApp, type ModoWhatsApp } from '../../lib/whatsapp.ts'
@@ -11,11 +13,15 @@ import { gravarModoWhatsApp, useModoWhatsApp, type ModoWhatsApp } from '../../li
 /** As duas opções, com o texto de ajuda de cada uma. */
 const OPCOES: { modo: ModoWhatsApp; rotulo: string; ajuda: string }[] = [
   {
+    modo: 'web',
+    rotulo: 'WhatsApp Web',
+    ajuda: 'Com a extensão RevisOn WhatsApp instalada, a conversa abre sempre na mesma aba do WhatsApp Web.',
+  },
+  {
     modo: 'app',
     rotulo: 'Aplicativo',
-    ajuda: 'Abre a conversa no WhatsApp do computador, na mesma janela. Precisa do aplicativo instalado e logado.',
+    ajuda: 'Abre a conversa no WhatsApp para Windows, na mesma janela. Precisa do aplicativo instalado e logado.',
   },
-  { modo: 'web', rotulo: 'Navegador', ajuda: 'Abre o WhatsApp Web numa aba nova a cada clique.' },
 ]
 
 export default function EscolhaWhatsApp() {

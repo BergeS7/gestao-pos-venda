@@ -1,0 +1,5 @@
+{
+  "//": "Só para o Node tratar os .js desta pasta como módulos nos testes (npm run test:extensao). O navegador ignora este arquivo.",
+  "private": true,
+  "type": "module"
+}

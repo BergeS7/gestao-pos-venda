@@ -62,9 +62,14 @@ Os números no alto levam direto a cada bloco. Em cada cliente há atalhos para 
 
 **Copiar contatos:** o botão de copiar (dois quadradinhos) ao lado do celular copia o nome e o número do cliente, assim: `MARIA EXEMPLO - (98) 90000-0001`. **Copiar todos os contatos**, no alto da Agenda, copia todos os clientes que aparecem na agenda, um por linha, em ordem alfabética e sem repetir; é só colar no WhatsApp ou numa planilha. Na **Fila de revisões**, **Copiar contatos** faz o mesmo com os clientes da página aberta. Use os contatos copiados só no atendimento (LGPD).
 
-**WhatsApp sem abrir uma aba a cada cliente:** instale o **WhatsApp para Windows** (Microsoft Store), entre com o número da empresa e deixe-o aberto. Na Agenda (ou na tela do cliente), em **"Abrir WhatsApp no"**, escolha **Aplicativo**. A partir daí, cada clique no botão do WhatsApp mostra a conversa do cliente na mesma janela do aplicativo. A escolha fica guardada no seu computador. No celular, ou sem o aplicativo, use **Navegador** (abre o WhatsApp Web numa aba nova).
+**WhatsApp sem abrir uma aba a cada cliente** (no computador). Há dois jeitos; escolha em **"Abrir WhatsApp no"**, na Agenda ou na tela do cliente:
 
-> Por que o WhatsApp Web no navegador não reaproveita a aba: por segurança, ele não deixa outro site controlar a aba dele. Por isso a solução é o aplicativo.
+- **WhatsApp Web** (padrão): instale uma vez a extensão **RevisOn WhatsApp** no Chrome ou no Edge (passo a passo em [extensao-whatsapp/README.md](../extensao-whatsapp/README.md)). Deixe o WhatsApp Web aberto e logado numa aba: cada clique no botão do WhatsApp leva **essa mesma aba** para a conversa do cliente. Ela recarrega em 2 a 4 segundos, sem perder o login. Sem a extensão, cada clique abre uma aba nova.
+- **Aplicativo**: com o **WhatsApp para Windows** (Microsoft Store) instalado e logado, a conversa abre na janela do aplicativo.
+
+A escolha fica guardada no seu computador. No celular, o botão abre o aplicativo do WhatsApp do próprio celular.
+
+> Por que precisa de extensão: por segurança, o WhatsApp Web não deixa nenhum site controlar a aba dele; uma extensão do navegador consegue.
 
 ### 2.2 Registrar uma ligação
 Na tela do cliente (clique no nome, na agenda ou na fila), no bloco **Registrar contato**:
