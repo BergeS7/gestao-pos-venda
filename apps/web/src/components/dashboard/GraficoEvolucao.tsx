@@ -21,7 +21,7 @@ import { Line } from 'react-chartjs-2'
 import type { ChartOptions, Plugin, TooltipItem } from 'chart.js'
 import { apiGet, montarQuery, type Contagem, type MesEvolucao } from '../../lib/api.ts'
 import { numeroBR, porcentagem } from '../../lib/formatar.ts'
-import { COR_GRADE, COR_SEM_COR, CORES_FUNIL, corDaOperadora } from '../../lib/graficos.ts'
+import { COR_GRADE, COR_MARCA, COR_SEM_COR, corDaOperadora } from '../../lib/graficos.ts'
 
 /** Medidas que dá para acompanhar. `taxa` = valor de 0 a 1 (mostrado em %). */
 const MEDIDAS = {
@@ -143,7 +143,7 @@ export default function GraficoEvolucao({ mes, unidade, operador, ordemCores }: 
   }
 
   const series = lista.map((c) => {
-    const cor = umSo ? CORES_FUNIL.falou : corDaOperadora(c.id, ordemCores)
+    const cor = umSo ? COR_MARCA : corDaOperadora(c.id, ordemCores)
     return {
       label: c.nome,
       data: meses.map((m) => valor(m, c.id)),

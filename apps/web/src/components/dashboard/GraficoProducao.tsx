@@ -2,7 +2,8 @@
  * components/dashboard/GraficoProducao.tsx — Funil de cada operadora (Etapa 10)
  *
  * Barras agrupadas: para cada operadora, 4 barras (total, falou, agendados,
- * concluídos), do vermelho claro ao escuro. Passar o mouse mostra o número
+ * concluídos), em cinza claro, cinza, vermelho e preto (cores de
+ * lib/graficos.ts → CORES_FUNIL, bem diferentes entre si). Passar o mouse mostra o número
  * e a taxa daquela etapa. Os mesmos números estão nas tabelas abaixo, para
  * quem preferir ler (ou não distinguir bem as cores).
  */

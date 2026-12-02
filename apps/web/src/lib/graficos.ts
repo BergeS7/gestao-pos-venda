@@ -6,11 +6,10 @@
  * o que deixa o arquivo final menor: aqui registramos apenas o que o
  * Dashboard usa (barras, eixos, legenda e dica ao passar o mouse).
  *
- * Cores: as 4 etapas do funil (total → falou → agendou → concluiu) usam UM
- * tom de vermelho da marca, do mais claro ao mais escuro. É uma escala
- * "ordinal": a cor fica mais forte conforme o cliente avança. A escala foi
- * conferida com o validador de paleta (claridade crescente, diferença visível
- * entre vizinhas e contraste mínimo com o fundo branco).
+ * Cores do funil (total → falou → agendados → concluídos): cinza claro, cinza,
+ * vermelho da marca e preto. Antes eram 4 tons do mesmo vermelho, difíceis de
+ * separar; agora cada etapa difere bem em claridade (vale também para quem
+ * não distingue cores) e o vermelho fica só onde importa: os agendados.
  *
  * Gráficos POR COLABORADOR (linhas da evolução): uma cor por operadora, da
  * paleta categórica validada (8 cores, ordem fixa, separáveis por daltônicos
@@ -34,11 +33,14 @@ Chart.defaults.color = '#5c5c5c'
 
 /** Etapas do funil, do mais claro (total) ao mais escuro (concluídos). */
 export const CORES_FUNIL = {
-  total: '#e47a7a',
-  falou: '#d43c3c',
-  agendados: '#a80000',
-  concluidos: '#5e0000',
+  total: '#bdbdbd',
+  falou: '#7a7a7a',
+  agendados: '#dd2026',
+  concluidos: '#141414',
 } as const
+
+/** Vermelho da marca, para gráficos de uma série só (ex.: a evolução da operadora). */
+export const COR_MARCA = '#dd2026'
 
 /** Cor única para gráficos de uma série só (ex.: causas). */
 export const COR_SERIE_UNICA = '#5c5c5c'
