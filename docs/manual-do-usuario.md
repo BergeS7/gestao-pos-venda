@@ -62,10 +62,10 @@ Os números no alto levam direto a cada bloco. Em cada cliente há atalhos para 
 
 **Copiar contatos:** o botão de copiar (dois quadradinhos) ao lado do celular copia o nome e o número do cliente, assim: `MARIA EXEMPLO - (98) 90000-0001`. **Copiar todos os contatos**, no alto da Agenda, copia todos os clientes que aparecem na agenda, um por linha, em ordem alfabética e sem repetir; é só colar no WhatsApp ou numa planilha. Na **Fila de revisões**, **Copiar contatos** faz o mesmo com os clientes da página aberta. Use os contatos copiados só no atendimento (LGPD).
 
-**WhatsApp sem abrir uma aba a cada cliente** (no computador). Há dois jeitos; escolha em **"Abrir WhatsApp no"**, na Agenda ou na tela do cliente:
+**WhatsApp sem abrir uma aba a cada cliente** (no computador). Escolha em **"Abrir WhatsApp no"**, na Agenda ou na tela do cliente:
 
-- **WhatsApp Web** (padrão): instale uma vez a extensão **RevisOn WhatsApp** no Chrome ou no Edge (passo a passo em [extensao-whatsapp/README.md](../extensao-whatsapp/README.md)). Deixe o WhatsApp Web aberto e logado numa aba: cada clique no botão do WhatsApp leva **essa mesma aba** para a conversa do cliente. Ela recarrega em 2 a 4 segundos, sem perder o login. Sem a extensão, cada clique abre uma aba nova.
-- **Aplicativo**: com o **WhatsApp para Windows** (Microsoft Store) instalado e logado, a conversa abre na janela do aplicativo.
+- **Aplicativo (recomendado):** uma vez só, abra a **Microsoft Store**, instale o **WhatsApp** e entre com o número da empresa (lendo o QR code com o celular). Depois, no RevisOn, clique em **Aplicativo (recomendado)**. Cada clique no botão do WhatsApp abre a conversa do cliente **na hora**, na janela do aplicativo: sem recarregar e sem abas.
+- **WhatsApp Web** (alternativa, para quem não puder instalar o aplicativo): instale uma vez a extensão **RevisOn WhatsApp** no Chrome ou no Edge (passo a passo em [extensao-whatsapp/README.md](../extensao-whatsapp/README.md)) e deixe o WhatsApp Web aberto e logado. Cada clique leva **essa mesma aba** para a conversa; ela recarrega em 2 a 4 segundos, sem perder o login. Sem a extensão, cada clique abre uma aba nova.
 
 A escolha fica guardada no seu computador. No celular, o botão abre o aplicativo do WhatsApp do próprio celular.
 

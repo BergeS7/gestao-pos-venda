@@ -2,6 +2,8 @@
 
 Faz o botão de WhatsApp do RevisOn abrir a conversa **na mesma aba do WhatsApp Web**, em vez de abrir uma aba nova a cada cliente.
 
+> **Prefira o aplicativo WhatsApp para Windows**, se der para instalar: a conversa abre na hora, sem recarregar (opção "Aplicativo (recomendado)" no RevisOn). Esta extensão é a alternativa para quem precisa ficar no navegador.
+
 **Por que precisa de extensão:** o WhatsApp Web, por segurança, não deixa nenhum site controlar a aba dele. Uma extensão do navegador consegue, porque enxerga as abas abertas.
 
 ## Como funciona

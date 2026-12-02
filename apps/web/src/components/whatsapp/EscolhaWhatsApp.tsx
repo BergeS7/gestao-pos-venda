@@ -3,9 +3,12 @@
  *
  * Fica na Agenda do dia e na tela do cliente. A escolha vale para todos os
  * botões de WhatsApp do sistema, neste computador (lib/whatsapp.ts).
- *  - WhatsApp Web: com a extensão "RevisOn WhatsApp" (extensao-whatsapp/), usa
- *    sempre a mesma aba; sem ela, abre uma aba nova a cada clique;
- *  - Aplicativo: precisa do WhatsApp para Windows instalado e logado.
+ *  - Aplicativo (RECOMENDADO): WhatsApp para Windows instalado e logado; a
+ *    conversa abre na hora, sem recarregar e sem abas;
+ *  - WhatsApp Web (alternativa, e o padrão enquanto ninguém escolhe, porque
+ *    funciona sem instalar nada): com a extensão "RevisOn WhatsApp"
+ *    (extensao-whatsapp/) usa sempre a mesma aba, que recarrega a cada
+ *    cliente; sem ela, abre uma aba nova a cada clique.
  */
 
 import { gravarModoWhatsApp, useModoWhatsApp, type ModoWhatsApp } from '../../lib/whatsapp.ts'
@@ -13,14 +16,16 @@ import { gravarModoWhatsApp, useModoWhatsApp, type ModoWhatsApp } from '../../li
 /** As duas opções, com o texto de ajuda de cada uma. */
 const OPCOES: { modo: ModoWhatsApp; rotulo: string; ajuda: string }[] = [
   {
-    modo: 'web',
-    rotulo: 'WhatsApp Web',
-    ajuda: 'Com a extensão RevisOn WhatsApp instalada, a conversa abre sempre na mesma aba do WhatsApp Web.',
+    modo: 'app',
+    rotulo: 'Aplicativo (recomendado)',
+    ajuda:
+      'Abre a conversa na hora no WhatsApp para Windows, sem recarregar e sem abas. Precisa do aplicativo instalado e logado.',
   },
   {
-    modo: 'app',
-    rotulo: 'Aplicativo',
-    ajuda: 'Abre a conversa no WhatsApp para Windows, na mesma janela. Precisa do aplicativo instalado e logado.',
+    modo: 'web',
+    rotulo: 'WhatsApp Web',
+    ajuda:
+      'Com a extensão RevisOn WhatsApp, usa sempre a mesma aba (que recarrega a cada cliente). Sem ela, abre uma aba nova.',
   },
 ]
 
