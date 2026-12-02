@@ -35,6 +35,8 @@ import {
 import { celularBR, celularWhatsApp, dataBR, diaBR, kmBR } from '../lib/formatar.ts'
 import BotaoWhatsApp from '../components/whatsapp/BotaoWhatsApp.tsx'
 import EscolhaWhatsApp from '../components/whatsapp/EscolhaWhatsApp.tsx'
+import BotaoCopiar from '../components/BotaoCopiar.tsx'
+import { textoContato } from '../lib/copiar.ts'
 import { pode } from '../lib/permissoes.ts'
 
 /** Resultado da última busca, marcado com a chave (id + recarga) que o gerou. */
@@ -216,6 +218,11 @@ export default function RevisaoDetalhe() {
                       >
                         <i className="bi bi-telephone" aria-hidden="true" />
                       </a>
+                      <BotaoCopiar
+                        conteudo={() => textoContato(cliente)}
+                        rotulo="Copiar nome e celular"
+                        className="btn btn-sm btn-outline-secondary"
+                      />
                       {whatsapp && (
                         <BotaoWhatsApp
                           numero={whatsapp}

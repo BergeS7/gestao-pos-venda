@@ -16,6 +16,9 @@
  * Por perfil: a OPERADORA vê só a própria carteira (a API garante). Gestor,
  * Diretoria e Admin veem todas e podem filtrar por operadora e unidade.
  * Os filtros ficam na URL, como na fila e no Dashboard.
+ * "Copiar todos os contatos": nome e celular de todos os clientes da agenda,
+ * em ordem alfabética, sem repetir (lib/copiar.ts). Cada cliente também tem
+ * o próprio botão de copiar.
  * "Abrir WhatsApp no": aplicativo do computador (mesma janela) ou navegador
  * (aba nova), escolhido por cada pessoa (lib/whatsapp.ts).
  */
@@ -26,6 +29,8 @@ import { useAuth } from '../auth/contexto.ts'
 import PageHeader from '../components/PageHeader.tsx'
 import SecaoAgenda from '../components/agenda/SecaoAgenda.tsx'
 import EscolhaWhatsApp from '../components/whatsapp/EscolhaWhatsApp.tsx'
+import BotaoCopiar from '../components/BotaoCopiar.tsx'
+import { contarContatos, textoContatos } from '../lib/copiar.ts'
 import { apiGet, montarQuery, type Agenda, type ChaveSecaoAgenda, type Operadora, type Unidade } from '../lib/api.ts'
 import { diaPorExtenso, plural } from '../lib/formatar.ts'
 import { pode } from '../lib/permissoes.ts'
@@ -150,6 +155,11 @@ export default function AgendaDoDia() {
 
   const agenda = resultado && 'agenda' in resultado ? resultado.agenda : undefined
 
+  /** Todos os clientes mostrados na agenda (todas as seções), para "Copiar todos os contatos". */
+  const contatosDaAgenda = agenda
+    ? SECOES.flatMap((s) => agenda.secoes[s.chave].itens.map((r) => r.veiculo.cliente))
+    : []
+
   /** Link para a fila com o filtro de uma seção (mais a unidade e a operadora atuais). */
   const linkFila = (situacao: string) => `/revisoes${montarQuery({ situacao, unidade, operador })}`
 
@@ -211,9 +221,17 @@ export default function AgendaDoDia() {
         </div>
       )}
 
-      {/* Onde abrir o WhatsApp: aplicativo (mesma janela) ou navegador (aba nova) */}
-      <div className="mb-3">
+      {/* Onde abrir o WhatsApp (aplicativo ou navegador) e copiar todos os contatos da agenda */}
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <EscolhaWhatsApp />
+        {agenda && contatosDaAgenda.length > 0 && (
+          <BotaoCopiar
+            conteudo={() => textoContatos(contatosDaAgenda)}
+            rotulo="Copiar nome e celular de todos os clientes da agenda, em ordem alfabética"
+            texto={`Copiar todos os contatos (${contarContatos(contatosDaAgenda)})`}
+            className="btn btn-sm btn-outline-secondary"
+          />
+        )}
       </div>
 
       {carregando && !agenda && (

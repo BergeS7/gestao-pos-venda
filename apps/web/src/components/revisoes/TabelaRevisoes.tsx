@@ -12,6 +12,8 @@
 import { Link } from 'react-router-dom'
 import type { Revisao } from '../../lib/api.ts'
 import { celularBR, diaBR, kmBR } from '../../lib/formatar.ts'
+import { textoContato } from '../../lib/copiar.ts'
+import BotaoCopiar from '../BotaoCopiar.tsx'
 import BadgeSituacao from '../BadgeSituacao.tsx'
 
 type Props = {
@@ -82,7 +84,14 @@ export default function TabelaRevisoes({ itens, selecionados, onAlternar, onAlte
                 <Link to={`/revisoes/${r.id}`} className="fw-semibold link-dark">
                   {r.veiculo.cliente.nome}
                 </Link>
-                <div className="small text-secondary">{celularBR(r.veiculo.cliente.celular)}</div>
+                <div className="small text-secondary d-flex align-items-center gap-2">
+                  <span>{celularBR(r.veiculo.cliente.celular)}</span>
+                  <BotaoCopiar
+                    conteudo={() => textoContato(r.veiculo.cliente)}
+                    rotulo={`Copiar nome e celular de ${r.veiculo.cliente.nome}`}
+                    className="btn btn-link btn-sm p-0 link-secondary"
+                  />
+                </div>
               </td>
               <td>
                 <div>{r.veiculo.modelo}</div>

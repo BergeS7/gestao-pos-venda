@@ -9,7 +9,9 @@
  *    recarregar, voltar no navegador ou mandar o link para alguém sem perder o filtro;
  *  - seleção em lote + "Atribuir a" uma operadora;
  *  - "Distribuir": divide as revisões sem operadora entre várias operadoras;
- *  - "Exportar": baixa o CSV da fila filtrada (abre no Excel).
+ *  - "Exportar": baixa o CSV da fila filtrada (abre no Excel);
+ *  - "Copiar contatos": nome e celular dos clientes DESTA página, em ordem
+ *    alfabética (lib/copiar.ts); cada linha também tem o próprio botão de copiar.
  *
  * Por perfil (Etapa 9): a OPERADORA vê só a própria carteira (a API garante;
  * aqui o filtro de operadora some) e não vê seleção nem "Distribuir", que são
@@ -30,6 +32,8 @@ import TabelaRevisoes from '../components/revisoes/TabelaRevisoes.tsx'
 import { CAMPOS_FILTRO, type FiltrosFila } from '../components/revisoes/tipos.ts'
 import { useDebounce } from '../hooks/useDebounce.ts'
 import { plural } from '../lib/formatar.ts'
+import { contarContatos, textoContatos } from '../lib/copiar.ts'
+import BotaoCopiar from '../components/BotaoCopiar.tsx'
 import { pode } from '../lib/permissoes.ts'
 import {
   apiEnviar,
@@ -240,6 +244,14 @@ export default function Revisoes() {
             >
               <i className="bi bi-diagram-3 me-1" aria-hidden="true" /> Distribuir
             </button>
+          )}
+          {lista && lista.itens.length > 0 && (
+            <BotaoCopiar
+              conteudo={() => textoContatos(lista.itens.map((r) => r.veiculo.cliente))}
+              rotulo="Copiar nome e celular dos clientes desta página, em ordem alfabética"
+              texto={`Copiar contatos (${contarContatos(lista.itens.map((r) => r.veiculo.cliente))})`}
+              className="btn btn-outline-secondary"
+            />
           )}
           {/* Link direto: o navegador baixa o arquivo gerado pela API */}
           <a className="btn btn-primary" href={`/api/revisoes/exportar${queryFiltros}`} download>

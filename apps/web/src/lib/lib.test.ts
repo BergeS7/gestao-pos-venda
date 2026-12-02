@@ -26,6 +26,7 @@ import { destinoDepoisDoLogin } from './navegacao.ts'
 import { pode, type Permissao } from './permissoes.ts'
 import { gerarSenhaProvisoria, problemaDaSenha } from './senhas.ts'
 import { linkWhatsApp } from './whatsapp.ts'
+import { contarContatos, textoContato, textoContatos } from './copiar.ts'
 
 const usuario = (perfil: Perfil) => ({ id: 1, nome: 'Teste', perfil }) as UsuarioLogado
 
@@ -122,5 +123,27 @@ describe('whatsapp', () => {
   it('aplicativo do computador ou WhatsApp Web', () => {
     expect(linkWhatsApp('5598900000001', 'app')).toBe('whatsapp://send?phone=5598900000001')
     expect(linkWhatsApp('5598900000001', 'web')).toBe('https://wa.me/5598900000001')
+  })
+})
+
+describe('copiar contatos', () => {
+  it('um cliente: nome e celular formatado', () => {
+    expect(textoContato({ nome: 'MARIA EXEMPLO', celular: '98900000001' })).toBe('MARIA EXEMPLO - (98) 90000-0001')
+    expect(textoContato({ nome: 'JOAO EXEMPLO', celular: null })).toBe('JOAO EXEMPLO - sem celular')
+  })
+
+  it('vários: ordem alfabética, sem repetir', () => {
+    const lista = [
+      { nome: 'PEDRO', celular: '98900000003' },
+      { nome: 'ANA', celular: '98900000001' },
+      { nome: 'PEDRO', celular: '98900000003' },
+      { nome: 'ÁLVARO', celular: '98900000002' },
+    ]
+    expect(textoContatos(lista).split('\n')).toEqual([
+      'ÁLVARO - (98) 90000-0002',
+      'ANA - (98) 90000-0001',
+      'PEDRO - (98) 90000-0003',
+    ])
+    expect(contarContatos(lista)).toBe(3)
   })
 })

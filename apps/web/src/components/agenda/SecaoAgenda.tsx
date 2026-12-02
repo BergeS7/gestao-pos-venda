@@ -17,6 +17,8 @@ import { Link } from 'react-router-dom'
 import type { Revisao } from '../../lib/api.ts'
 import { celularBR, celularWhatsApp, diaBR, diasAtras, kmBR, plural } from '../../lib/formatar.ts'
 import BotaoWhatsApp from '../whatsapp/BotaoWhatsApp.tsx'
+import BotaoCopiar from '../BotaoCopiar.tsx'
+import { textoContato } from '../../lib/copiar.ts'
 
 type Props = {
   /** Âncora da seção (os cards de resumo do topo apontam para ela). */
@@ -98,6 +100,11 @@ export default function SecaoAgenda({
                         </Link>
                         <div className="small text-secondary d-flex align-items-center gap-2 flex-wrap">
                           <span>{celularBR(r.veiculo.cliente.celular)}</span>
+                          <BotaoCopiar
+                            conteudo={() => textoContato(r.veiculo.cliente)}
+                            rotulo={`Copiar nome e celular de ${r.veiculo.cliente.nome}`}
+                            className="btn btn-link btn-sm p-0 link-secondary"
+                          />
                           {whatsapp && (
                             <>
                               <a

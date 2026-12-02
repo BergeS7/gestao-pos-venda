@@ -85,7 +85,7 @@ Cada tentativa fica no **histórico** do registro, em vez de virar uma linha nov
 | Buscar contato | Telefone não funciona |
 | Ainda sem contato | Ninguém ligou ainda |
 
-Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **aplicativo do computador** (link `whatsapp://`, mesma janela, sem abas novas) ou no **WhatsApp Web** (aba nova), conforme a escolha de cada pessoa em "Abrir WhatsApp no". A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
+Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **aplicativo do computador** (link `whatsapp://`, mesma janela, sem abas novas) ou no **WhatsApp Web** (aba nova), conforme a escolha de cada pessoa em "Abrir WhatsApp no". Cada cliente tem um botão para copiar nome e celular, e "Copiar todos os contatos" copia os clientes da agenda (ou da página da fila) em ordem alfabética, um por linha. A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
 
 ### 2.4 Dashboard e produção mensal
 Reproduz o relatório de produção atual, mas calculado automaticamente:
