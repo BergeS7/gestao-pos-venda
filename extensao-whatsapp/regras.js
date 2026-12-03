@@ -47,12 +47,24 @@ export function enderecoLimpo(endereco) {
 
 /**
  * Escolhe a aba do WhatsApp Web que vai receber a conversa: a que já existe,
- * tirando a aba nova que o clique acabou de abrir. Prefere a aba ativa.
- * @param {{ id: number, url?: string, active?: boolean }[]} abas abas com web.whatsapp.com
+ * tirando a aba nova que o clique acabou de abrir.
+ *
+ * Ordem de preferência:
+ *  1. a janela do WhatsApp instalado como aplicativo (PWA): quem instalou o
+ *     PWA quer as conversas lá, e não numa aba do navegador;
+ *  2. a aba ativa (a que está na frente na sua janela);
+ *  3. qualquer outra aba do WhatsApp Web.
+ *
+ * @param {{ id: number, windowId?: number, url?: string, active?: boolean }[]} abas abas com web.whatsapp.com
  * @param {number} idAbaNova
- * @returns {{ id: number } | undefined}
+ * @param {Set<number>} [janelasDeAplicativo] ids das janelas do tipo "app" (PWA instalado)
+ * @returns {{ id: number, windowId?: number } | undefined}
  */
-export function abaParaReusar(abas, idAbaNova) {
+export function abaParaReusar(abas, idAbaNova, janelasDeAplicativo = new Set()) {
   const outras = abas.filter((a) => a.id !== idAbaNova)
-  return outras.find((a) => a.active) ?? outras[0]
+  return (
+    outras.find((a) => a.windowId !== undefined && janelasDeAplicativo.has(a.windowId)) ??
+    outras.find((a) => a.active) ??
+    outras[0]
+  )
 }

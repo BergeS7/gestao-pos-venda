@@ -9,8 +9,11 @@
  *  1. O RevisOn abre a conversa numa aba nova, com a marca "origem=revison"
  *     no endereço (ver regras.js).
  *  2. Antes de essa aba carregar, a extensão procura outra aba do WhatsApp Web.
- *  3. Achou: leva AQUELA aba para a conversa, traz ela para a frente e fecha a
- *     aba nova. O WhatsApp Web recarrega (2 a 4 s) e continua logado.
+ *     Se o WhatsApp estiver instalado como aplicativo (PWA) e aberto, a janela
+ *     dele tem preferência (regras.js, abaParaReusar).
+ *  3. Achou: leva AQUELA aba (ou a janela do PWA) para a conversa, traz para a
+ *     frente e fecha a aba nova. O WhatsApp recarrega (2 a 4 s) e continua
+ *     logado.
  *     Não achou: deixa a aba nova abrir (sem a marca); ela será reaproveitada
  *     nos próximos cliques.
  *
@@ -31,7 +34,11 @@ chrome.webNavigation.onBeforeNavigate.addListener(
 
     const destino = enderecoLimpo(detalhes.url)
     const abas = await chrome.tabs.query({ url: 'https://web.whatsapp.com/*' })
-    const existente = abaParaReusar(abas, detalhes.tabId)
+    // Janelas de aplicativo instalado (PWA): chrome.windows.getAll só as
+    // devolve se o tipo 'app' for pedido explicitamente.
+    const janelas = await chrome.windows.getAll({ windowTypes: ['app'] })
+    const janelasDeAplicativo = new Set(janelas.map((j) => j.id))
+    const existente = abaParaReusar(abas, detalhes.tabId, janelasDeAplicativo)
 
     try {
       if (existente) {

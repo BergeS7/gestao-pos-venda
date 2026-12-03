@@ -47,6 +47,20 @@ describe('abaParaReusar', () => {
     assert.deepEqual(abaParaReusar(abas, 9), { id: 5, active: true })
   })
 
+  it('prefere a janela do WhatsApp instalado como aplicativo (PWA)', () => {
+    const abas = [
+      { id: 9, windowId: 1, active: true }, // a aba nova (o clique)
+      { id: 5, windowId: 1, active: true }, // aba do WhatsApp Web no navegador
+      { id: 7, windowId: 4, active: true }, // janela do PWA
+    ]
+    assert.deepEqual(abaParaReusar(abas, 9, new Set([4])), { id: 7, windowId: 4, active: true })
+  })
+
+  it('sem PWA aberto: segue a aba do navegador', () => {
+    const abas = [{ id: 9, windowId: 1 }, { id: 5, windowId: 1, active: true }]
+    assert.deepEqual(abaParaReusar(abas, 9, new Set([4])), { id: 5, windowId: 1, active: true })
+  })
+
   it('sem outra aba do WhatsApp: nenhuma', () => {
     assert.equal(abaParaReusar([{ id: 9 }], 9), undefined)
   })

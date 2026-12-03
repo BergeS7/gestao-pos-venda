@@ -65,7 +65,7 @@ Os números no alto levam direto a cada bloco. Em cada cliente há atalhos para 
 **WhatsApp sem abrir uma aba a cada cliente** (no computador). Escolha em **"Abrir WhatsApp no"**, na Agenda ou na tela do cliente:
 
 - **Aplicativo (recomendado):** uma vez só, abra a **Microsoft Store**, instale o **WhatsApp** e entre com o número da empresa (lendo o QR code com o celular). Depois, no RevisOn, clique em **Aplicativo (recomendado)**. Cada clique no botão do WhatsApp abre a conversa do cliente **na hora**, na janela do aplicativo: sem recarregar e sem abas.
-- **WhatsApp Web** (alternativa, para quem não puder instalar o aplicativo): instale uma vez a extensão **RevisOn WhatsApp** no Chrome ou no Edge (passo a passo em [extensao-whatsapp/README.md](../extensao-whatsapp/README.md)) e deixe o WhatsApp Web aberto e logado. Cada clique leva **essa mesma aba** para a conversa; ela recarrega em 2 a 4 segundos, sem perder o login. Sem a extensão, cada clique abre uma aba nova.
+- **WhatsApp Web** (alternativa, para quem não puder instalar o aplicativo): instale uma vez a extensão **RevisOn WhatsApp** no Chrome ou no Edge (passo a passo em [extensao-whatsapp/README.md](../extensao-whatsapp/README.md)) e deixe o WhatsApp Web aberto e logado. Cada clique leva **essa mesma aba** para a conversa; ela recarrega em 2 a 4 segundos, sem perder o login. Sem a extensão, cada clique abre uma aba nova. Funciona também com o WhatsApp instalado como aplicativo do navegador (PWA, janela própria): a extensão leva **a janela do PWA** para a conversa. Para isso, desligue no PWA a opção "Abrir links compatíveis" (passo a passo no README da extensão).
 
 A escolha fica guardada no seu computador. No celular, o botão abre o aplicativo do WhatsApp do próprio celular.
 

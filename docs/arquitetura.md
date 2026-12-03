@@ -182,7 +182,7 @@ gestao-pos-venda/
 │               └── _layout.scss  Estilos próprios (menu, topo, cards, gráficos, tabelas)
 │
 ├── db/seed/                      Arquivos FICTÍCIOS do Cloud para testar a importação (com os números esperados)
-├── extensao-whatsapp/            Extensão Chrome/Edge: conversa do RevisOn na MESMA aba do WhatsApp Web
+├── extensao-whatsapp/            Extensão Chrome/Edge: conversa do RevisOn na MESMA aba do WhatsApp Web (ou janela do PWA)
 │                                 (manifest.json, servico.js, regras.js + testes; instalação no README de lá)
 ├── docs/                         Documentação
 │   ├── arquitetura.md            (este arquivo)

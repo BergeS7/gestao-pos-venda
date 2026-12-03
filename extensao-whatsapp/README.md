@@ -15,9 +15,24 @@ Faz o botão de WhatsApp do RevisOn abrir a conversa **na mesma aba do WhatsApp 
 
 A cada troca de cliente, o WhatsApp Web **recarrega** (2 a 4 segundos) e continua logado.
 
+## Com o WhatsApp instalado como aplicativo do navegador (PWA)
+
+O WhatsApp Web pode ser instalado pelo Chrome ou pelo Edge e abrir numa **janela própria**, como um programa. Isso é um PWA. Sozinho, o PWA não abre a conversa: o clique só traz a janela para a frente. Com a extensão, funciona assim:
+
+1. Instale a extensão (veja abaixo) e deixe a **janela do WhatsApp (PWA) aberta** e logada.
+2. Desligue no PWA a opção **"Abrir links compatíveis"**. Sem isso, o navegador entrega o clique direto ao PWA, a extensão não fica sabendo e a conversa não troca.
+   - **Chrome:** na janela do WhatsApp, menu **⋮** → **Informações do app** (ou **Configurações do app**) → desligue **Abrir links compatíveis**.
+   - **Edge:** digite `edge://apps`, clique em **Detalhes** no WhatsApp e desligue **Abrir links compatíveis**.
+3. No RevisOn, deixe "Abrir WhatsApp no" em **WhatsApp Web**.
+4. Cada clique leva **a janela do PWA** para a conversa do cliente e a traz para a frente. A aba que o clique abriria no navegador é fechada na hora.
+
+Se houver ao mesmo tempo o PWA e uma aba do WhatsApp Web abertos, **o PWA tem preferência**. Se o PWA estiver fechado, a conversa abre numa aba do navegador, como antes.
+
+Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua logado. O WhatsApp não deixa nenhum programa de fora abrir a conversa sem recarregar. O único jeito sem recarregar é o aplicativo WhatsApp para Windows.
+
 ## O que a extensão faz e não faz
 
-- **Faz:** troca o endereço da aba do WhatsApp Web quando o clique vem do RevisOn. O link do sistema leva a marca `origem=revison`; links de WhatsApp de outros sites seguem normais.
+- **Faz:** troca o endereço da aba do WhatsApp Web (ou da janela do PWA) quando o clique vem do RevisOn. O link do sistema leva a marca `origem=revison`; links de WhatsApp de outros sites seguem normais.
 - **Não faz:** não lê, não envia e não guarda mensagens, contatos ou dados de clientes. Não mexe em nenhum outro site.
 - **Permissões pedidas:** "abas" e "navegação", para achar a aba do WhatsApp e trocar o endereço dela, e acesso só a `web.whatsapp.com`.
 
