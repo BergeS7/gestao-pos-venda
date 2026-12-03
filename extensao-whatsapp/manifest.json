@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RevisOn WhatsApp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Abre as conversas do RevisOn na mesma aba do WhatsApp Web (ou na janela do WhatsApp instalado), sem abrir uma aba nova a cada cliente.",
   "icons": {
     "16": "icones/icone-16.png",
@@ -13,6 +13,14 @@
     "service_worker": "servico.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["conteudo-pwa.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
   "permissions": ["tabs", "webNavigation"],
   "host_permissions": ["https://web.whatsapp.com/*"],
   "minimum_chrome_version": "116"

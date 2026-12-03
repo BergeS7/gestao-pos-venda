@@ -19,14 +19,19 @@ A cada troca de cliente, o WhatsApp Web **recarrega** (2 a 4 segundos) e continu
 
 O WhatsApp Web pode ser instalado pelo Chrome ou pelo Edge e abrir numa **janela própria**, como um programa. Isso é um PWA. Sozinho, o PWA não abre a conversa: o clique só traz a janela para a frente. Com a extensão, funciona assim:
 
-1. Instale a extensão (veja abaixo) e deixe a **janela do WhatsApp (PWA) aberta** e logada.
-2. Desligue no PWA a opção **"Abrir links compatíveis"**. Sem isso, o navegador entrega o clique direto ao PWA, a extensão não fica sabendo e a conversa não troca.
-   - **Chrome:** na janela do WhatsApp, menu **⋮** → **Informações do app** (ou **Configurações do app**) → desligue **Abrir links compatíveis**.
-   - **Edge:** digite `edge://apps`, clique em **Detalhes** no WhatsApp e desligue **Abrir links compatíveis**.
-3. No RevisOn, deixe "Abrir WhatsApp no" em **WhatsApp Web**.
-4. Cada clique leva **a janela do PWA** para a conversa do cliente e a traz para a frente. A aba que o clique abriria no navegador é fechada na hora.
+1. Instale a extensão (veja abaixo). No RevisOn, deixe "Abrir WhatsApp no" em **WhatsApp Web**.
+2. Cada clique leva **a janela do PWA** para a conversa do cliente e a traz para a frente.
 
-Se houver ao mesmo tempo o PWA e uma aba do WhatsApp Web abertos, **o PWA tem preferência**. Se o PWA estiver fechado, a conversa abre numa aba do navegador, como antes.
+Funciona dos dois jeitos da opção **"Abrir links compatíveis"** do PWA:
+
+- **Ligada** (o clique vai direto para o PWA, mesmo com ele fechado): o navegador avisa a página do PWA de cada clique, e o script `conteudo-pwa.js` leva a janela para a conversa. Com o PWA fechado, ele abre já na conversa.
+- **Desligada:** o clique abre uma aba no navegador; a extensão leva a janela do PWA para a conversa, se ela estiver aberta, e fecha essa aba. Com o PWA fechado, a conversa fica na aba do navegador. Se houver ao mesmo tempo o PWA e uma aba do WhatsApp Web abertos, **o PWA tem preferência**.
+
+Onde fica a opção, caso precise mudar:
+- **Chrome:** na janela do WhatsApp, menu **⋮** → **Informações do app** (ou **Configurações do app**) → **Abrir links compatíveis**.
+- **Edge:** digite `edge://apps`, clique em **Detalhes** no WhatsApp → **Abrir links compatíveis**.
+
+Se, com a opção ligada, o segundo clique ainda só trouxer a janela para a frente, **desligue a opção**: o jeito "desligada" não depende do aviso do navegador.
 
 Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua logado. O WhatsApp não deixa nenhum programa de fora abrir a conversa sem recarregar. O único jeito sem recarregar é o aplicativo WhatsApp para Windows.
 
@@ -34,7 +39,7 @@ Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua loga
 
 - **Faz:** troca o endereço da aba do WhatsApp Web (ou da janela do PWA) quando o clique vem do RevisOn. O link do sistema leva a marca `origem=revison`; links de WhatsApp de outros sites seguem normais.
 - **Não faz:** não lê, não envia e não guarda mensagens, contatos ou dados de clientes. Não mexe em nenhum outro site.
-- **Permissões pedidas:** "abas" e "navegação", para achar a aba do WhatsApp e trocar o endereço dela, e acesso só a `web.whatsapp.com`.
+- **Permissões pedidas:** "abas" e "navegação", para achar a aba do WhatsApp e trocar o endereço dela, e acesso só a `web.whatsapp.com`, onde roda o pequeno script `conteudo-pwa.js`.
 
 ## Instalar (uma vez em cada computador)
 
@@ -62,5 +67,7 @@ Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua loga
 | `servico.js` | Service worker: vigia o clique do RevisOn e reaproveita a aba |
 | `regras.js` | Regras puras: o link é do RevisOn? Qual aba reaproveitar? |
 | `regras.test.js` | Testes das regras (`npm run test:extensao` na raiz do repositório) |
+| `conteudo-pwa.js` | Roda na página do WhatsApp: recebe o clique que o navegador entrega direto ao PWA |
+| `conteudo-pwa.test.js` | Testes do script da janela do PWA |
 | `icones/` | Ícone do RevisOn em 16, 32, 48 e 128 px |
 | `package.json` | Só para o Node rodar os testes; o navegador ignora |
