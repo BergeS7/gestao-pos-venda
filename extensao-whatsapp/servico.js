@@ -11,20 +11,45 @@
  *  2. Antes de essa aba carregar, a extensão procura outra aba do WhatsApp Web.
  *     Se o WhatsApp estiver instalado como aplicativo (PWA) e aberto, a janela
  *     dele tem preferência (regras.js, abaParaReusar).
- *  3. Achou: leva AQUELA aba (ou a janela do PWA) para a conversa, traz para a
- *     frente e fecha a aba nova. O WhatsApp recarrega (2 a 4 s) e continua
- *     logado.
+ *  3. Achou: abre a conversa NAQUELA aba (ou na janela do PWA) SEM RECARREGAR,
+ *     usando funções internas do WhatsApp Web (pagina.js), traz para a frente
+ *     e fecha a aba nova. Se o WhatsApp mudou por dentro (ou o número não tem
+ *     WhatsApp), usa o jeito antigo: troca o endereço da aba, que recarrega
+ *     (2 a 4 s) e continua logada.
  *     Não achou: deixa a aba nova abrir (sem a marca); ela será reaproveitada
  *     nos próximos cliques.
  *
  * O que a extensão NÃO faz: não lê, não envia e não guarda mensagens; não
- * mexe em nenhum outro site. Só troca o endereço da aba do WhatsApp.
+ * mexe em nenhum outro site. Só abre a conversa na aba do WhatsApp.
  */
 
-import { abaParaReusar, ehConversaDoRevison, enderecoLimpo } from './regras.js'
+import { abrirConversaSemRecarregar } from './pagina.js'
+import { abaParaReusar, ehConversaDoRevison, enderecoLimpo, numeroDaConversa } from './regras.js'
 
 /** Abas que a própria extensão está levando para a conversa (para não tratar duas vezes). */
 const emAndamento = new Set()
+
+/**
+ * Executa abrirConversaSemRecarregar (pagina.js) dentro da página do WhatsApp.
+ * @param {number} idAba
+ * @param {string | null} numero
+ * @returns {Promise<import('./pagina.js').ResultadoAbertura>}
+ */
+async function abrirNaPagina(idAba, numero) {
+  if (!numero) return 'falhou'
+  try {
+    const [execucao] = await chrome.scripting.executeScript({
+      target: { tabId: idAba },
+      world: 'MAIN', // as funções internas do WhatsApp só existem no "mundo" da página
+      func: abrirConversaSemRecarregar,
+      args: [numero],
+    })
+    return execucao?.result ?? 'falhou'
+  } catch (erro) {
+    console.warn('RevisOn WhatsApp: não deu para abrir sem recarregar', erro)
+    return 'falhou'
+  }
+}
 
 chrome.webNavigation.onBeforeNavigate.addListener(
   async (detalhes) => {
@@ -43,9 +68,14 @@ chrome.webNavigation.onBeforeNavigate.addListener(
     try {
       if (existente) {
         emAndamento.add(existente.id)
-        await chrome.tabs.update(existente.id, { url: destino, active: true })
+        // A aba nova não é usada: fecha logo, antes de o WhatsApp carregar nela
+        // (se o usuário já fechou, tudo bem: segue abrindo a conversa)
+        await chrome.tabs.remove(detalhes.tabId).catch(() => {})
+        const resultado = await abrirNaPagina(existente.id, numeroDaConversa(detalhes.url))
+        // Reserva: o jeito antigo, trocando o endereço (a página recarrega)
+        if (resultado !== 'aberta') await chrome.tabs.update(existente.id, { url: destino })
+        await chrome.tabs.update(existente.id, { active: true })
         await chrome.windows.update(existente.windowId, { focused: true })
-        await chrome.tabs.remove(detalhes.tabId)
       } else {
         // Primeira conversa: esta aba vira "a aba do WhatsApp" dos próximos cliques
         emAndamento.add(detalhes.tabId)

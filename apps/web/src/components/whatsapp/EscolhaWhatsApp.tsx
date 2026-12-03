@@ -8,7 +8,7 @@
  *  - WhatsApp Web (alternativa, e o padrão enquanto ninguém escolhe, porque
  *    funciona sem instalar nada): com a extensão "RevisOn WhatsApp"
  *    (extensao-whatsapp/) usa sempre a mesma aba, ou a janela do WhatsApp
- *    instalado como PWA, que recarrega a cada cliente; sem ela, abre uma
+ *    instalado como PWA, sem recarregar; sem ela, abre uma
  *    aba nova a cada clique.
  */
 
@@ -26,7 +26,7 @@ const OPCOES: { modo: ModoWhatsApp; rotulo: string; ajuda: string }[] = [
     modo: 'web',
     rotulo: 'WhatsApp Web',
     ajuda:
-      'Com a extensão RevisOn WhatsApp, usa sempre a mesma aba ou a janela do WhatsApp instalado (PWA), que recarrega a cada cliente. Sem ela, abre uma aba nova.',
+      'Com a extensão RevisOn WhatsApp, usa sempre a mesma aba ou a janela do WhatsApp instalado (PWA), sem recarregar. Sem ela, abre uma aba nova.',
   },
 ]
 

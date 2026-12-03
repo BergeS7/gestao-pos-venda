@@ -7,7 +7,7 @@
 
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'node:test'
-import { abaParaReusar, ehConversaDoRevison, enderecoLimpo } from './regras.js'
+import { abaParaReusar, ehConversaDoRevison, enderecoLimpo, numeroDaConversa } from './regras.js'
 
 describe('ehConversaDoRevison', () => {
   it('reconhece a conversa aberta pelo RevisOn', () => {
@@ -34,6 +34,16 @@ describe('enderecoLimpo', () => {
       enderecoLimpo('https://web.whatsapp.com/send?phone=5598900000001&origem=revison&text=Ol%C3%A1'),
       'https://web.whatsapp.com/send?phone=5598900000001&text=Ol%C3%A1',
     )
+  })
+})
+
+describe('numeroDaConversa', () => {
+  it('devolve o número do link do RevisOn', () => {
+    assert.equal(numeroDaConversa('https://web.whatsapp.com/send?phone=5598900000001&origem=revison'), '5598900000001')
+  })
+
+  it('link que não é do RevisOn: null', () => {
+    assert.equal(numeroDaConversa('https://web.whatsapp.com/send?phone=5598900000001'), null)
   })
 })
 

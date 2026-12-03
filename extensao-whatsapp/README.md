@@ -2,7 +2,11 @@
 
 Faz o botão de WhatsApp do RevisOn abrir a conversa **na mesma aba do WhatsApp Web**, em vez de abrir uma aba nova a cada cliente.
 
-> **Prefira o aplicativo WhatsApp para Windows**, se der para instalar: a conversa abre na hora, sem recarregar (opção "Aplicativo (recomendado)" no RevisOn). Esta extensão é a alternativa para quem precisa ficar no navegador.
+> **Atenção — funções internas do WhatsApp.** Para trocar de conversa **sem recarregar**, a extensão usa funções internas do WhatsApp Web (arquivo `pagina.js`). Isso foi uma escolha consciente da Maranhão Motos (2026-12-03), sabendo que:
+> - essas funções não são públicas e **podem mudar a qualquer atualização do WhatsApp**. Quando isso acontecer, a extensão volta sozinha ao jeito antigo (a página recarrega a cada cliente) até alguém atualizar `pagina.js`;
+> - usar funções internas vai contra os termos de uso do WhatsApp. A extensão só **abre** a conversa: não lê, não envia e não guarda nada.
+>
+> O caminho oficial, sem esse risco, é o aplicativo WhatsApp para Windows (opção "Aplicativo (recomendado)" no RevisOn).
 
 **Por que precisa de extensão:** o WhatsApp Web, por segurança, não deixa nenhum site controlar a aba dele. Uma extensão do navegador consegue, porque enxerga as abas abertas.
 
@@ -13,7 +17,7 @@ Faz o botão de WhatsApp do RevisOn abrir a conversa **na mesma aba do WhatsApp 
 3. A extensão leva a aba do WhatsApp Web que já estava aberta para a conversa desse cliente e a traz para a frente. A aba nova que o clique abriria é fechada na hora.
 4. Não havia aba do WhatsApp aberta? A primeira conversa abre numa aba nova, e as próximas reaproveitam essa aba.
 
-A cada troca de cliente, o WhatsApp Web **recarrega** (2 a 4 segundos) e continua logado.
+A troca de cliente é **na hora, sem recarregar**. Se o número não tiver WhatsApp, ou se o WhatsApp tiver mudado por dentro, a extensão usa o jeito antigo: a página recarrega (2 a 4 segundos), continua logada e o próprio WhatsApp mostra o aviso, se houver.
 
 ## Com o WhatsApp instalado como aplicativo do navegador (PWA)
 
@@ -28,13 +32,13 @@ O WhatsApp Web pode ser instalado pelo Chrome ou pelo Edge e abrir numa **janela
 
 Se houver ao mesmo tempo o PWA e uma aba do WhatsApp Web abertos, **o PWA tem preferência**. Se o PWA estiver fechado, a conversa abre numa aba do navegador, como antes.
 
-Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua logado. O WhatsApp não deixa nenhum programa de fora abrir a conversa sem recarregar. O único jeito sem recarregar é o aplicativo WhatsApp para Windows.
+Como na aba, a conversa troca **sem recarregar** (com a mesma reserva: se falhar, recarrega).
 
 ## O que a extensão faz e não faz
 
-- **Faz:** troca o endereço da aba do WhatsApp Web (ou da janela do PWA) quando o clique vem do RevisOn. O link do sistema leva a marca `origem=revison`; links de WhatsApp de outros sites seguem normais.
+- **Faz:** abre a conversa na aba do WhatsApp Web (ou na janela do PWA) quando o clique vem do RevisOn. O link do sistema leva a marca `origem=revison`; links de WhatsApp de outros sites seguem normais.
 - **Não faz:** não lê, não envia e não guarda mensagens, contatos ou dados de clientes. Não mexe em nenhum outro site.
-- **Permissões pedidas:** "abas" e "navegação", para achar a aba do WhatsApp e trocar o endereço dela, e acesso só a `web.whatsapp.com`.
+- **Permissões pedidas:** "abas" e "navegação", para achar a aba do WhatsApp; "scripting", para abrir a conversa dentro dela (`pagina.js`); e acesso só a `web.whatsapp.com`.
 
 ## Instalar (uma vez em cada computador)
 
@@ -60,7 +64,9 @@ Como na aba, o PWA **recarrega** (2 a 4 segundos) a cada cliente e continua loga
 |---|---|
 | `manifest.json` | Nome, versão, ícones e permissões (Manifest V3) |
 | `servico.js` | Service worker: vigia o clique do RevisOn e reaproveita a aba |
-| `regras.js` | Regras puras: o link é do RevisOn? Qual aba reaproveitar? |
+| `regras.js` | Regras puras: o link é do RevisOn? Qual o número? Qual aba reaproveitar? |
+| `pagina.js` | Roda dentro do WhatsApp Web: abre a conversa sem recarregar (funções internas) |
+| `pagina.test.js` | Testes de `pagina.js` com um WhatsApp de mentira |
 | `regras.test.js` | Testes das regras (`npm run test:extensao` na raiz do repositório) |
 | `icones/` | Ícone do RevisOn em 16, 32, 48 e 128 px |
 | `package.json` | Só para o Node rodar os testes; o navegador ignora |

@@ -46,6 +46,17 @@ export function enderecoLimpo(endereco) {
 }
 
 /**
+ * O número da conversa (só dígitos, com DDI), ou null se o endereço não é uma
+ * conversa do RevisOn. Usado para abrir a conversa sem recarregar (pagina.js).
+ * @param {string} endereco
+ * @returns {string | null}
+ */
+export function numeroDaConversa(endereco) {
+  if (!ehConversaDoRevison(endereco)) return null
+  return new URL(endereco).searchParams.get('phone')
+}
+
+/**
  * Escolhe a aba do WhatsApp Web que vai receber a conversa: a que já existe,
  * tirando a aba nova que o clique acabou de abrir.
  *
