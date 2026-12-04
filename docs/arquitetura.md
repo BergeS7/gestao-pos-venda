@@ -143,7 +143,8 @@ gestao-pos-venda/
 │   └── web/                      ← FRONTEND (React + TypeScript + Bootstrap/Sass)
 │       ├── index.html            HTML base: fonte Montserrat e <div id="root">
 │       ├── vite.config.ts        Porta, proxy /api e opções do Sass
-│       ├── public/marca/         Logo e ícone da aba (gerados por scripts/gerar-marca.py)
+│       ├── public/manifest.webmanifest  Aplicativo instalável (PWA): nome, ícones, atalhos
+│       ├── public/marca/         Logo, ícone da aba e ícones do PWA (gerados por scripts/gerar-marca.py)
 │       └── src/
 │           ├── main.tsx          Ponto de entrada: estilos + roteador + sessão + <App/>
 │           ├── App.tsx           Mapa de rotas (URL → página), conforme o login
@@ -412,6 +413,15 @@ _variables.scss   →  bootstrap  →  _layout.scss
 (nossas cores)       (gera CSS)     (estilos próprios)
 ```
 O Bootstrap usa `!default` nas variáveis, então as que definimos **antes** dele prevalecem. Trocar `$primary` muda todos os botões, links e destaques de uma vez.
+
+### Aplicativo instalável (PWA)
+O RevisOn pode ser **instalado** pelo Chrome ou pelo Edge (no computador) e pelo Chrome do Android ("Adicionar à tela inicial"). Instalado, abre em **janela própria**, com o ícone do botão de ligar na área de trabalho e na barra de tarefas.
+
+- **`public/manifest.webmanifest`:** nome ("RevisOn — Gestão Pós-Venda", curto "RevisOn"), `display: standalone` (janela sem barra de endereço), cor da barra de título (`#dd2026`, o vermelho da marca), ícones e **atalhos** (clique com o botão direito no ícone: Agenda do dia, Fila de revisões, Dashboard).
+- **Ícones** gerados por `scripts/gerar-marca.py`: `icone-192.png` e `icone-512.png` (fundo branco arredondado) e `icone-maskable-512.png` (para o Android recortar no formato do aparelho).
+- **Sem service worker, de propósito:** o RevisOn trabalha com dados ao vivo do servidor e não funciona sem internet de qualquer jeito. Um service worker com cache faria a equipe ver telas velhas depois de cada atualização do sistema. Os navegadores atuais (Chrome e Edge) instalam o aplicativo só com o manifesto.
+- **Precisa de HTTPS em produção:** o navegador só oferece a instalação em endereço `https://` (ou `localhost`). O guia [implantacao.md](implantacao.md) já pede HTTPS por causa do cookie de login.
+- **WhatsApp continua igual:** os links do WhatsApp apontam para `web.whatsapp.com`, então saem da janela do RevisOn e a extensão RevisOn WhatsApp segue vendo o clique.
 
 ### Decisões e boas práticas
 - **Uma página por arquivo (`pages/`)** e **peças reutilizáveis em `components/`**.

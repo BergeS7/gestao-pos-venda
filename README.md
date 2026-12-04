@@ -85,7 +85,9 @@ Cada tentativa fica no **histórico** do registro, em vez de virar uma linha nov
 | Buscar contato | Telefone não funciona |
 | Ainda sem contato | Ninguém ligou ainda |
 
-Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **WhatsApp Web** ou no **aplicativo do computador** (link `whatsapp://`), conforme a escolha de cada pessoa em "Abrir WhatsApp no". Com a extensão **RevisOn WhatsApp** ([extensao-whatsapp/](extensao-whatsapp/), Chrome e Edge), o WhatsApp Web usa sempre a mesma aba, ou a janela do WhatsApp instalado como aplicativo do navegador (PWA), sem abrir uma aba por cliente. Cada cliente tem um botão para copiar nome e celular, e "Copiar todos os contatos" copia os clientes da agenda (ou da página da fila) em ordem alfabética, um por linha. A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
+Cada cliente tem atalhos para ligar, para o WhatsApp e para a tela do cliente. O WhatsApp abre no **WhatsApp Web** ou no **aplicativo do computador** (link `whatsapp://`), conforme a escolha de cada pessoa em "Abrir WhatsApp no". Com a extensão **RevisOn WhatsApp** ([extensao-whatsapp/](extensao-whatsapp/), Chrome e Edge), o WhatsApp Web usa sempre a mesma aba, ou a janela do WhatsApp instalado como aplicativo do navegador (PWA), sem abrir uma aba por cliente e sem recarregar. Cada cliente tem um botão para copiar nome e celular, e "Copiar todos os contatos" copia os clientes da agenda (ou da página da fila) em ordem alfabética, um por linha. A operadora vê só a carteira dela; Gestor, Diretoria e Admin filtram por unidade e operadora.
+
+O próprio RevisOn pode ser **instalado como aplicativo (PWA)** no Chrome, no Edge e no celular: abre em janela própria, com ícone e atalhos para Agenda, Fila e Dashboard (como instalar: [manual](docs/manual-do-usuario.md#instalar-o-revison-como-aplicativo-opcional); detalhes técnicos: [arquitetura](docs/arquitetura.md#aplicativo-instalável-pwa)).
 
 ### 2.4 Dashboard e produção mensal
 Reproduz o relatório de produção atual, mas calculado automaticamente:

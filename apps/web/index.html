@@ -5,6 +5,19 @@
     <!-- Ícone da aba e do atalho no celular: botão de ligar do RevisOn (gerados por scripts/gerar-marca.py) -->
     <link rel="icon" type="image/png" href="/marca/icone.png" />
     <link rel="apple-touch-icon" href="/marca/icone-180.png" />
+    <!--
+      Aplicativo instalável (PWA): o manifesto diz ao Chrome/Edge/Android o nome,
+      os ícones e que o RevisOn abre em janela própria. Não há service worker:
+      o sistema depende do servidor (dados ao vivo), e guardar páginas em cache
+      faria a equipe ver versões velhas depois de cada atualização.
+      Detalhes em docs/arquitetura.md (seção PWA).
+    -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Cor da barra de título da janela instalada e da barra do navegador no celular -->
+    <meta name="theme-color" content="#dd2026" />
+    <meta name="application-name" content="RevisOn" />
+    <meta name="apple-mobile-web-app-title" content="RevisOn" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -185,6 +185,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 - [x] Manual do usuário por perfil ([docs/manual-do-usuario.md](docs/manual-do-usuario.md)), para o treinamento do piloto
 - [ ] Piloto com a oficina e coleta de feedback
 - [x] Marca **RevisOn** aplicada: logo no menu e no login, ícone da aba (botão de ligar) e título da página
+- [x] RevisOn **instalável como aplicativo (PWA)**: janela própria, ícone, atalhos para Agenda, Fila e Dashboard ([manual](docs/manual-do-usuario.md#instalar-o-revison-como-aplicativo-opcional))
 
 ---
 

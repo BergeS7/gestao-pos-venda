@@ -11,6 +11,13 @@ Este script grava em apps/web/public/marca/:
   logo.webp           logo horizontal → login e topo do menu lateral
   icone.png (256px)   botão de ligar vermelho (o "O" de RevisOn) → ícone da aba
   icone-180.png       mesmo ícone, 180px, com fundo branco → atalho na tela do celular
+  icone-192.png       ícone do aplicativo instalado (PWA), fundo branco arredondado
+  icone-512.png       idem, 512px (tela de abertura no celular, lojas de apps)
+  icone-maskable-512.png  ícone "adaptável" do Android: fundo branco até a borda
+                      e o símbolo menor, dentro da área segura (o Android corta
+                      o ícone em círculo, gota etc.)
+
+Os ícones do PWA são listados em apps/web/public/manifest.webmanifest.
 
 O ícone é DESENHADO aqui (não recortado da logo): o "O" da logo é inclinado e
 encosta no "s" e no "n", e um recorte ficaria com pedaços das letras.
@@ -81,6 +88,22 @@ def botao_de_ligar(lado: int, fundo: tuple[int, int, int, int] = (0, 0, 0, 0)) -
     return img.resize((lado, lado), Image.LANCZOS)
 
 
+def icone_do_app(lado: int, area: float, cantos: float) -> Image.Image:
+    """
+    Ícone do aplicativo instalado (PWA): botão de ligar sobre fundo branco.
+
+    - area:   fração do lado ocupada pelo símbolo (o resto é margem branca);
+    - cantos: raio dos cantos do fundo, em fração do lado (0 = quadrado até a
+              borda, exigido no ícone "maskable", que o sistema recorta).
+    """
+    img = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+    ImageDraw.Draw(img).rounded_rectangle((0, 0, lado - 1, lado - 1), radius=round(lado * cantos), fill=(255, 255, 255, 255))
+    simbolo = botao_de_ligar(round(lado * area))
+    pos = (lado - simbolo.width) // 2
+    img.alpha_composite(simbolo, (pos, pos))
+    return img
+
+
 def main() -> None:
     DESTINO.mkdir(parents=True, exist_ok=True)
     original = Image.open(ORIGINAL).convert("RGBA")
@@ -96,6 +119,13 @@ def main() -> None:
     botao_de_ligar(256).save(DESTINO / "icone.png", optimize=True)
     # Atalho do celular: o iPhone preenche a transparência de preto, então usa fundo branco
     botao_de_ligar(180, fundo=(255, 255, 255, 255)).save(DESTINO / "icone-180.png", optimize=True)
+
+    # Aplicativo instalado (PWA): fundo branco com cantos arredondados, para o
+    # vermelho aparecer bem na barra de tarefas clara ou escura
+    icone_do_app(192, area=0.78, cantos=0.18).save(DESTINO / "icone-192.png", optimize=True)
+    icone_do_app(512, area=0.78, cantos=0.18).save(DESTINO / "icone-512.png", optimize=True)
+    # Maskable: o Android recorta até 20% de cada lado; o símbolo fica nos 60% do meio
+    icone_do_app(512, area=0.6, cantos=0).save(DESTINO / "icone-maskable-512.png", optimize=True)
 
     for f in sorted(DESTINO.iterdir()):
         print(f"{f.name}: {f.stat().st_size // 1024} KB")

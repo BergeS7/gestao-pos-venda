@@ -22,6 +22,15 @@ Guia para quem usa o sistema no dia a dia do pós-venda da oficina. Cada perfil 
 
 **Errou a senha 5 vezes?** O login fica bloqueado por 15 minutos. **Esqueceu a senha?** Peça ao Admin para redefinir (ele passa uma provisória e você troca no próximo acesso).
 
+### Instalar o RevisOn como aplicativo (opcional)
+Assim o RevisOn abre em **janela própria**, com ícone na área de trabalho e na barra de tarefas, separado das abas do navegador.
+
+- **Chrome ou Edge no computador:** com o RevisOn aberto, clique no ícone de **instalar** no fim da barra de endereço (um monitor com seta) e em **Instalar**. Outra forma: menu **⋮** → **Transmitir, salvar e compartilhar** → **Instalar página como app** (no Edge: menu **…** → **Aplicativos** → **Instalar este site como um aplicativo**).
+- **Celular Android (Chrome):** menu **⋮** → **Adicionar à tela inicial** → **Instalar**.
+- **iPhone (Safari):** botão **Compartilhar** → **Adicionar à Tela de Início**.
+
+Com o botão direito no ícone do RevisOn (no computador) ou segurando o ícone (no Android) aparecem atalhos para a **Agenda do dia**, a **Fila de revisões** e o **Dashboard**. O aplicativo instalado usa o mesmo login e os mesmos dados do navegador, e precisa de internet do mesmo jeito.
+
 ### A tela
 - **Menu à esquerda:** as páginas que o seu perfil pode usar. No celular, o menu abre pelo botão ☰.
 - **No alto, à direita:** seu nome, o botão de **trocar senha** (ícone de chave) e **Sair**.
