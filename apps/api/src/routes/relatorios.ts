@@ -54,7 +54,10 @@ relatoriosRouter.get("/producao/exportar", async (req, res) => {
   if (filtros.operador) partes.push(`Operadora ${relatorio.porOperadora[0]?.operadora.nome ?? `#${filtros.operador}`}`);
 
   const arquivo = await gerarExcelProducao(relatorio, partes.join(", "));
-  const nome = `producao-${filtros.mes}${filtros.unidade ? `-${filtros.unidade}` : ""}.xlsx`;
+  // Segurança: o nome vai no cabeçalho Content-Disposition. A unidade vem da
+  // URL, então só passam letras e números (aspas ou "\" alterariam o cabeçalho).
+  const unidadeNoNome = (filtros.unidade ?? "").replace(/[^A-Z0-9]/g, "");
+  const nome = `producao-${filtros.mes}${unidadeNoNome ? `-${unidadeNoNome}` : ""}.xlsx`;
 
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename="${nome}"`);

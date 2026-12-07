@@ -28,6 +28,17 @@ export const config = {
   port: Number(process.env.PORT ?? 3333),
 
   /**
+   * Endereço de rede em que a API escuta (segurança, 2026-12-07).
+   * Padrão em desenvolvimento: 127.0.0.1, só o próprio computador. O celular
+   * e os outros aparelhos da rede chegam à API pelo proxy do Vite (/api), e
+   * ninguém fala direto com a porta 3333.
+   * Padrão em produção: 0.0.0.0 (todas as redes), porque o proxy com HTTPS ou
+   * o provedor (Render, Docker) precisam alcançar a API. Defina HOST para
+   * mudar, por exemplo HOST=127.0.0.1 quando o proxy roda no mesmo servidor.
+   */
+  host: process.env.HOST ?? (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
+
+  /**
    * Endereço do frontend autorizado a chamar a API (CORS).
    * Padrão: o servidor de desenvolvimento do Vite (porta 5173).
    */

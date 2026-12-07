@@ -173,7 +173,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 ---
 
 ## Etapa 11 — Qualidade e publicação
-- [x] Testes automáticos com `vitest` nos dois apps (108 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos)
+- [x] Testes automáticos com `vitest` nos dois apps (131 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos, ataques)
 - [x] Testes da regra de cruzamento, a parte mais crítica (`services/importacao/cruzamento.test.ts` com os arquivos de `db/seed/`, mais os testes de rota da importação)
 - [x] Lint e Prettier nos dois apps. O lint usa **oxlint** em vez de ESLint: o plugin de TypeScript do ESLint ainda não funciona com o TypeScript 7 (compilador nativo) usado no projeto; o oxlint aplica as mesmas regras. Avisos bloqueiam o `npm run check`
 - [x] Rotina de backup do banco (`npm run db:backup`) e teste de restauração (`npm run db:testar-backup`), testados localmente
@@ -181,6 +181,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 - [x] Testes das rotas da API com banco de testes (`src/routes/rotas.test.ts`: login, permissões, carteira da operadora, ligação, 409, CSV sem CPF)
 - [x] Conferência automática no GitHub (CI): `npm run check` a cada envio, com PostgreSQL ([.github/workflows/conferencia.yml](.github/workflows/conferencia.yml))
 - [x] LGPD: acessos a dados de clientes auditados, tela Privacidade (ver e anonimizar a pedido do cliente), prazo de guarda (`db:retencao`), aviso no login e [docs/lgpd.md](docs/lgpd.md). Falta a empresa decidir prazo, base legal e encarregado
+- [x] Teste de segurança: 19 ataques automáticos à API (`seguranca.test.ts`), revisão do código e das dependências, 6 correções; relatório em [docs/seguranca.md](docs/seguranca.md). Repetir antes de publicar
 - [ ] Hospedagem: escolher com a TI (servidor da empresa ou serviço gerenciado) e publicar seguindo o guia
 - [x] Manual do usuário por perfil ([docs/manual-do-usuario.md](docs/manual-do-usuario.md)), para o treinamento do piloto
 - [ ] Piloto com a oficina e coleta de feedback

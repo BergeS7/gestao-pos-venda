@@ -23,7 +23,25 @@ const porChave = new Map<string, Contador>();
 
 const JANELA_MS = BLOQUEIO_MIN * 60 * 1000;
 
+/**
+ * Acima disto, os contadores vencidos são apagados antes de criar um novo.
+ * Segurança: sem essa limpeza, alguém tentando milhares de e-mails inventados
+ * faria a memória da API crescer sem fim.
+ */
+export const LIMPAR_ACIMA_DE = 10_000;
+
+/** Apaga os contadores cuja janela já passou. */
+function limparVencidos(agora: number): void {
+  for (const [chave, c] of porChave) if (c.ate < agora) porChave.delete(chave);
+}
+
+/** Quantos contadores estão guardados (usado nos testes). */
+export function totalDeContadores(): number {
+  return porChave.size;
+}
+
 function contador(chave: string, agora: number): Contador {
+  if (porChave.size >= LIMPAR_ACIMA_DE) limparVencidos(agora);
   const c = porChave.get(chave);
   if (!c || c.ate < agora) {
     const novo = { falhas: 0, ate: agora + JANELA_MS };

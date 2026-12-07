@@ -335,6 +335,8 @@ Toda chamada seguinte: o navegador manda o cookie sozinho
 - **`npm run check`** roda tudo antes do commit: formato, lint, tipos (inclusive `prisma/`), testes e build.
 - **Build sem testes:** `tsconfig.build.json` exclui `*.test.ts` e `src/teste/` do `dist/`.
 - **Testes de rotas com banco de verdade:** `rotas.test.ts` usa o PostgreSQL de `DATABASE_URL_TESTE`. Um banco real pega o que um banco simulado esconderia (filtros do Prisma, transações, a proteção de versão). A trava de segurança exige o sufixo `_teste` no nome, porque o preparo apaga todas as tabelas. Os arquivos de teste rodam um por vez (`fileParallelism: false`).
+- **Testes de ataque:** `seguranca.test.ts` simula um invasor (token forjado, força bruta, escalada de privilégio, dados de outra operadora, SQL injection, upload malicioso) no mesmo banco de testes. Relatório e riscos aceitos em [seguranca.md](seguranca.md).
+- **API só em `127.0.0.1` em desenvolvimento** (`HOST` em `config.ts`): outros aparelhos da rede chegam pelo proxy do Vite, nunca direto na porta 3333.
 - **CI no GitHub Actions** (`.github/workflows/conferencia.yml`): `npm ci` e `npm run check` com um serviço `postgres:18`. As senhas do workflow só valem na máquina temporária do CI.
 
 ### Produção (Etapa 11)

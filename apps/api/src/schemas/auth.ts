@@ -21,6 +21,10 @@ export const novaSenhaSchema = z
   .string({ message: "Informe a senha" })
   .min(SENHA_MINIMA, `A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres`)
   .max(72, "A senha pode ter no máximo 72 caracteres")
+  // Segurança: o bcrypt só usa os primeiros 72 BYTES. Letras com acento ocupam
+  // 2 bytes, então "72 caracteres" pode passar disso, e o fim da senha seria
+  // ignorado sem aviso. Conferindo em bytes, a senha inteira sempre conta.
+  .refine((s) => Buffer.byteLength(s, "utf8") <= 72, "Senha longa demais: use menos letras com acento")
   .regex(/[A-Za-zÀ-ÿ]/, "A senha precisa ter pelo menos uma letra")
   .regex(/\d/, "A senha precisa ter pelo menos um número");
 

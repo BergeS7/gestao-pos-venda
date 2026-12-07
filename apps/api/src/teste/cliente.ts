@@ -46,6 +46,11 @@ export async function iniciarApi(): Promise<void> {
 }
 
 /** Desliga a API e fecha a conexão com o banco. */
+/** Endereço da API de teste em execução (para chamadas com fetch montadas à mão). */
+export function baseAtual(): string {
+  return base;
+}
+
 export async function pararApi(): Promise<void> {
   await new Promise<void>((ok) => (servidor ? servidor.close(() => ok()) : ok()));
   const { prisma } = await import("../db/prisma.js");

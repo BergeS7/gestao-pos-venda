@@ -49,6 +49,7 @@ Configuradas no painel do provedor ou no `apps/api/.env` do servidor (que nunca 
 |---|---|
 | `NODE_ENV` | `production` |
 | `PORT` | a porta que o provedor ou o proxy indicar (ex.: `3333`) |
+| `HOST` | opcional. Padrão em produção: `0.0.0.0`. Use `127.0.0.1` quando o proxy com HTTPS roda no mesmo servidor, para a API não ficar exposta sem HTTPS |
 | `DATABASE_URL` | conexão com o PostgreSQL de produção, com um usuário próprio do sistema (não o `postgres`) |
 | `JWT_SECRET` | chave **nova**, aleatória, 32+ caracteres. Gerar com `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Nunca reaproveitar a de desenvolvimento |
 | `SESSAO_HORAS` | validade do login (padrão 10) |

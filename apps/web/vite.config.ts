@@ -27,7 +27,9 @@ export default defineConfig({
     // API Express (apps/api). Assim o frontend chama "/api/health" como se
     // fosse o mesmo endereço, sem precisar saber a porta da API.
     proxy: {
-      '/api': 'http://localhost:3333',
+      // 127.0.0.1 (e não "localhost"): a API escuta só nesse endereço em
+      // desenvolvimento, e "localhost" pode virar ::1 (IPv6) no Windows.
+      '/api': 'http://127.0.0.1:3333',
     },
   },
 

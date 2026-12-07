@@ -39,7 +39,10 @@ const MAX_ARQUIVO_MB = 10;
  */
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_ARQUIVO_MB * 1024 * 1024, files: 2 },
+  // Segurança: além do tamanho dos arquivos, limita os campos de texto (a tela
+  // manda só "exigirTipoOs") e o total de partes, para ninguém travar a API
+  // mandando milhares de campos.
+  limits: { fileSize: MAX_ARQUIVO_MB * 1024 * 1024, files: 2, fields: 5, fieldSize: 1024, parts: 10 },
 }).fields([
   { name: "revisoes", maxCount: 1 },
   { name: "espelhamento", maxCount: 1 },

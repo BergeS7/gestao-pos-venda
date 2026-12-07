@@ -9,9 +9,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   BLOQUEIO_MIN,
   limparFalhas,
+  LIMPAR_ACIMA_DE,
   MAX_FALHAS,
   minutosBloqueado,
   registrarFalha,
+  totalDeContadores,
   zerarLimites,
 } from "./limiteLogin.js";
 
@@ -46,5 +48,12 @@ describe("limite de tentativas de login", () => {
   it("os erros de um e-mail não bloqueiam outro e-mail do mesmo IP (até o limite do IP)", () => {
     for (let i = 0; i < MAX_FALHAS; i++) registrarFalha(EMAIL, IP, T0);
     expect(minutosBloqueado("gestor@exemplo.local", IP, T0)).toBe(0);
+  });
+  it("segurança: com muitos e-mails inventados, os contadores vencidos são apagados (a memória não cresce sem fim)", () => {
+    for (let i = 0; i < LIMPAR_ACIMA_DE; i++) registrarFalha(`chute${i}@exemplo.local`, IP, T0);
+    expect(totalDeContadores()).toBeGreaterThanOrEqual(LIMPAR_ACIMA_DE);
+    // Depois que a janela passou, o próximo erro limpa os vencidos
+    registrarFalha("outro@exemplo.local", "10.0.0.9", T0 + BLOQUEIO_MIN * MIN + 1);
+    expect(totalDeContadores()).toBeLessThan(10);
   });
 });

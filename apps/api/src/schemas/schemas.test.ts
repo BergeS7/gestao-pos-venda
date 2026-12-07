@@ -61,6 +61,9 @@ describe("senha e login", () => {
     expect(novaSenhaSchema.safeParse("abcdefgh").success).toBe(false); // sem número
     expect(novaSenhaSchema.safeParse("12345678").success).toBe(false); // sem letra
     expect(novaSenhaSchema.safeParse("a1".repeat(37)).success).toBe(false); // 74 caracteres
+    // Segurança: 70 caracteres, mas 105 bytes (acentos): o bcrypt ignoraria o fim
+    expect(novaSenhaSchema.safeParse("1" + "é".repeat(69)).success).toBe(false);
+    expect(novaSenhaSchema.safeParse("1" + "é".repeat(35)).success).toBe(true); // 71 bytes
   });
 
   it("nova senha precisa ser diferente da atual", () => {
