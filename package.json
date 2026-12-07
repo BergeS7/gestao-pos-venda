@@ -16,7 +16,6 @@
     "dev": "concurrently --names api,web --prefix-colors red,blue --kill-others-on-fail \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm --prefix apps/api run dev",
     "dev:web": "npm --prefix apps/web run dev",
-    "dev:rede": "concurrently --names api,web --prefix-colors red,blue --kill-others-on-fail \"npm:dev:api\" \"npm --prefix apps/web run dev:rede\"",
     "postinstall": "npm run install:all",
     "install:all": "npm install --prefix apps/api && npm install --prefix apps/web",
     "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",

@@ -17,6 +17,12 @@ export default defineConfig({
     // Porta fixa: a API libera o CORS exatamente para http://localhost:5173
     port: 5173,
 
+    // Atende também pela rede (Wi-Fi), não só em localhost: o `npm run dev`
+    // mostra o endereço "Network" para abrir o sistema no celular (README,
+    // "Testar no celular"). Decisão do usuário em 2026-12-07. Cuidado: qualquer
+    // aparelho na mesma rede vê a tela de login enquanto o servidor estiver ligado.
+    host: true,
+
     // Proxy: em desenvolvimento, toda chamada para /api é repassada para a
     // API Express (apps/api). Assim o frontend chama "/api/health" como se
     // fosse o mesmo endereço, sem precisar saber a porta da API.

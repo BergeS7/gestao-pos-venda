@@ -243,9 +243,8 @@ Esse comando sobe **a API (porta 3333) e o frontend (porta 5173) juntos**, no me
 
 | Script (raiz) | O que faz |
 |---|---|
-| `npm run dev` | Sobe API e frontend juntos (usa o pacote `concurrently`) |
+| `npm run dev` | Sobe API e frontend juntos (usa o pacote `concurrently`). O frontend atende também pela rede, para testar no celular (veja "Testar no celular" abaixo) |
 | `npm run dev:api` / `npm run dev:web` | Sobe só um dos dois |
-| `npm run dev:rede` | Igual ao `dev`, mas o frontend também atende **pela rede** (Wi-Fi), para testar no celular. Veja "Testar no celular" abaixo |
 | `npm run install:all` | Instala as dependências dos dois apps (roda sozinho após `npm install`) |
 | `npm run build` | Compila a API e gera a versão de produção do frontend |
 | `npm run check` | Conferência antes do commit: formato (Prettier), lint (oxlint), tipos, testes e build dos dois apps |
@@ -262,17 +261,17 @@ Os comandos de cada app continuam funcionando dentro das pastas deles, conforme 
 Para ver as telas no celular durante o desenvolvimento:
 
 1. Computador e celular na **mesma rede Wi-Fi**.
-2. Na raiz do projeto, rode `npm run dev:rede` (no lugar do `npm run dev`). O Vite mostra os endereços da rede, por exemplo:
+2. Na raiz do projeto, rode `npm run dev` normalmente. O Vite mostra também os endereços da rede, por exemplo:
    ```
    ➜  Network: http://192.168.0.10:5173/   Wi-Fi
    ```
 3. No navegador do celular, abra o endereço da linha **Wi-Fi**. Use o mesmo login de sempre.
 
-Como funciona: o frontend passa a atender pela rede (`vite --host`). As chamadas `/api` continuam indo pelo proxy do Vite para a API no próprio computador, então não há CORS nem configuração extra.
+Como funciona: o frontend atende pela rede (`server.host: true` em `apps/web/vite.config.ts`). As chamadas `/api` continuam indo pelo proxy do Vite para a API no próprio computador, então não há CORS nem configuração extra.
 
 Limites e cuidados:
 - **Sem `https://`, o celular não oferece "Instalar" o aplicativo (PWA)**, só "Adicionar à tela inicial" como atalho. Para testar a instalação, use o cabo USB com `chrome://inspect` (Android) ou publique numa hospedagem de teste com HTTPS.
-- **Qualquer aparelho na mesma rede consegue abrir a tela de login** enquanto o `dev:rede` estiver rodando. Desligue (Ctrl+C) ao terminar e não use em rede pública.
+- **Qualquer aparelho na mesma rede consegue abrir a tela de login** enquanto o `npm run dev` estiver rodando. Desligue (Ctrl+C) ao terminar e não rode em rede pública (aeroporto, café). Para voltar a atender só no computador, tire o `host: true` do `vite.config.ts`.
 - Se o celular não abrir a página, o firewall do Windows pode estar bloqueando o Node.js nessa rede. Quem decide liberar é você (Windows Defender Firewall → permitir o Node.js na rede em uso).
 
 ### 🧩 No VS Code
