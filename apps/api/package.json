@@ -19,6 +19,7 @@
     "db:producao": "tsx prisma/producao.ts",
     "db:retencao": "tsx prisma/retencao.ts",
     "db:seed": "prisma db seed",
+    "db:zerar": "tsx prisma/zerar-dev.ts",
     "db:studio": "prisma studio",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate"

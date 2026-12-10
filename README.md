@@ -325,6 +325,7 @@ Teste em <http://localhost:3333/api/health>. As outras rotas exigem login (a res
 | `npm run db:setup` | Cria o banco local e o usuário do sistema (uma vez) |
 | `npm run db:migrate` | Aplica as migrações e, se o schema mudou, cria uma nova |
 | `npm run db:seed` | Insere os dados iniciais (pode rodar de novo, não duplica) |
+| `npm run db:zerar -- --confirmar=gestao_pos_venda` | **Só desenvolvimento.** Apaga TODOS os dados do banco e recarrega os fictícios do seed. Use depois de testar com planilhas reais. Recusa em produção e sem o nome do banco |
 | `npm run db:studio` | Abre o Prisma Studio: tela no navegador para ver e editar o banco |
 | `npm run db:generate` | Gera o cliente TypeScript do Prisma (roda sozinho no `npm install`) |
 | `npm run test` | Testes automáticos (vitest): regras puras (relatório, datas, CSV, validações, limite de login) e **rotas da API** contra um banco de testes (ver abaixo) |

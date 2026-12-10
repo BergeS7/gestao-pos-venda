@@ -80,5 +80,5 @@
 
 1. **HTTPS obrigatório** e `NODE_ENV=production` (liga o cookie `Secure` e o `upgrade-insecure-requests`). Ver [implantacao.md](implantacao.md).
 2. **Chave `JWT_SECRET` nova** em produção, e senha forte e exclusiva no PostgreSQL.
-3. **Limpar o banco de desenvolvimento:** ele ainda tem nomes e telefones que parecem de clientes reais (de uma importação de teste). Com o `npm run dev` atendendo pela rede, essas telas ficam a um login de distância de qualquer aparelho do Wi-Fi.
+3. ~~**Limpar o banco de desenvolvimento**~~ — **feito em 2026-12-10** com o novo `npm run db:zerar` (apaga tudo e recarrega os fictícios). Ele tinha nomes e telefones que pareciam de clientes reais, de uma importação de teste. Repita sempre que testar com a planilha de verdade, porque o `npm run dev` atende pela rede.
 4. **Depois de publicado:** passar um scanner automático (por exemplo, OWASP ZAP) no endereço de produção e, se possível, contratar um teste de invasão de terceiros antes de colocar todos os dados reais.

@@ -35,6 +35,7 @@ Os dados vêm dos relatórios exportados do sistema Cloud da concessionária, os
 | Prazo de guarda | Script `npm run db:retencao` (ver seção 5) |
 | Transporte e cabeçalhos | HTTPS em produção (cookie `secure`), `helmet` com política de conteúdo, cookie `httpOnly` e `SameSite=Strict` |
 | Dados reais fora do código | Planilhas reais (`Documentos/`) e backups (`backups/`) nunca vão para o Git. Testes e exemplos só usam dados fictícios |
+| Banco de desenvolvimento sem dados reais | Depois de testar uma importação com a planilha de verdade, rode `npm run db:zerar -- --confirmar=gestao_pos_venda` (apaga tudo e recarrega os fictícios). Feito em 2026-12-10, depois do teste de segurança |
 
 ## 3. Pedido de acesso (o cliente quer saber o que temos dele)
 
