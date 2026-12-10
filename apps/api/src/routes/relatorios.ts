@@ -53,7 +53,9 @@ relatoriosRouter.get("/producao/exportar", async (req, res) => {
   if (filtros.unidade) partes.push(`Unidade ${filtros.unidade}`);
   if (filtros.operador) partes.push(`Operadora ${relatorio.porOperadora[0]?.operadora.nome ?? `#${filtros.operador}`}`);
 
-  const arquivo = await gerarExcelProducao(relatorio, partes.join(", "));
+  // Aba Evolução: os 6 meses até o mês escolhido, com os mesmos filtros
+  const evolucao = await evolucaoProducao(filtros, 6);
+  const arquivo = await gerarExcelProducao(relatorio, { filtros: partes, usuario: usuarioLogado(req).nome, evolucao });
   // Segurança: o nome vai no cabeçalho Content-Disposition. A unidade vem da
   // URL, então só passam letras e números (aspas ou "\" alterariam o cabeçalho).
   const unidadeNoNome = (filtros.unidade ?? "").replace(/[^A-Z0-9]/g, "");

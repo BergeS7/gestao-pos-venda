@@ -127,8 +127,6 @@ export default function Revisoes() {
   // Lista de revisões
   // -------------------------------------------------------------------------
 
-  /** Query da API para os filtros atuais (sem paginação): usada também na exportação. */
-  const queryFiltros = montarQuery({ ...filtros })
   /** Identifica a lista atual: filtros + página. */
   const chaveLista = montarQuery({ ...filtros, pagina, porPagina: POR_PAGINA })
   /** Contador que força recarregar a lista depois de uma ação (atribuir, distribuir). */
@@ -253,10 +251,25 @@ export default function Revisoes() {
               className="btn btn-outline-secondary"
             />
           )}
-          {/* Link direto: o navegador baixa o arquivo gerado pela API */}
-          <a className="btn btn-primary" href={`/api/revisoes/exportar${queryFiltros}`} download>
-            <i className="bi bi-download me-1" aria-hidden="true" /> Exportar
-          </a>
+          {/* Links diretos: o navegador baixa o arquivo gerado pela API (com os filtros da tela).
+              Excel: formatado, para ler e imprimir. CSV: para outros sistemas. */}
+          <div className="btn-group" role="group" aria-label="Exportar a fila">
+            <a
+              className="btn btn-primary"
+              href={`/api/revisoes/exportar${montarQuery({ ...filtros, formato: 'xlsx' })}`}
+              download
+            >
+              <i className="bi bi-file-earmark-excel me-1" aria-hidden="true" /> Exportar Excel
+            </a>
+            <a
+              className="btn btn-outline-primary"
+              href={`/api/revisoes/exportar${montarQuery({ ...filtros, formato: 'csv' })}`}
+              download
+              title="Arquivo CSV, para importar em outros sistemas"
+            >
+              CSV
+            </a>
+          </div>
         </div>
       </div>
 

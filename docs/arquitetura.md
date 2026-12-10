@@ -100,7 +100,9 @@ gestao-pos-venda/
 │   │   │   │   │   └── cruzamento.ts A regra: categorias, tipo de OS × km, conclusão automática
 │   │   │   │   ├── relatorios.ts Relatório mensal: regra do mês e contagens (cálculo puro)
 │   │   │   │   ├── relatorios.test.ts Confere o relatório com um mês fictício feito à mão
-│   │   │   │   ├── relatoriosExcel.ts Monta o .xlsx de 4 abas (exceljs)
+│   │   │   │   ├── relatoriosExcel.ts Excel da produção: Resumo, Produção, unidades, operadoras, Evolução, Causas, Motivos
+│   │   │   │   ├── filaExcel.ts  Excel da fila de revisões (+ aba Resumo), sem CPF
+│   │   │   │   ├── privacidadeExcel.ts Excel do titular (LGPD): Cadastro, Motos e revisões, Ligações
 │   │   │   │   └── atendimentos.ts  Tentativas, situação da revisão, proteção contra sobrescrita
 │   │   │   ├── lib/              Utilitários sem regra de negócio
 │   │   │   │   ├── erros.ts      ErroHttp: erro com código HTTP
@@ -109,6 +111,7 @@ gestao-pos-venda/
 │   │   │   │   ├── tokens.ts     Token JWT e opções do cookie de sessão
 │   │   │   │   ├── limiteLogin.ts 5 erros seguidos → bloqueio de 15 min
 │   │   │   │   ├── csv.ts        Gera CSV para Excel (BOM, ";", anti-fórmula)
+│   │   │   │   ├── planilha.ts   Visual padrão de todo .xlsx baixado (cabeçalho, formatos, impressão)
 │   │   │   │   ├── formatar.ts   Datas, celular e situação em texto
 │   │   │   │   └── datas.ts      Datas "só dia" (agendada, próximo contato), sem erro de fuso
 │   │   │   ├── db/
@@ -308,7 +311,20 @@ Toda chamada seguinte: o navegador manda o cookie sozinho
 - **Cálculo puro, separado do banco:** `relatorioProducao()` só busca as ligações do mês; quem conta é `montarRelatorio()`, uma função que recebe uma lista e devolve o relatório. Assim o teste [`relatorios.test.ts`](../apps/api/src/services/relatorios.test.ts) confere o resultado com um mês feito à mão, sem banco (`npm run test`, com o `node:test` que já vem no Node).
 - **Conta no código, não no SQL:** um mês tem poucos milhares de ligações, então buscar e somar em TypeScript é rápido e muito mais fácil de ler e testar. Se um dia ficar lento, o mesmo cálculo pode virar uma consulta SQL agrupada.
 - **Mês no horário do Maranhão:** `intervaloDoMes("2026-10")` vai de 01/10 03:00 UTC a 01/11 03:00 UTC (UTC−3, sem horário de verão).
-- **Excel no servidor** (`services/relatoriosExcel.ts` → `exceljs`): as taxas vão como número com formato `0.0%`, para quem abrir poder ordenar e somar. Só contagens, nenhum dado de cliente.
+- **Excel no servidor** (`services/relatoriosExcel.ts` → `exceljs`): as taxas vão como número com formato `0.0%`, para quem abrir poder ordenar e somar. Só contagens, nenhum dado de cliente. Taxa sem base fica em branco, nunca 0%.
+
+### Arquivos baixados (planilhas)
+| Arquivo | Onde | Rota | Para quê |
+|---|---|---|---|
+| `producao-AAAA-MM.xlsx` | Dashboard → Exportar Excel | `GET /api/relatorios/producao/exportar` | Resumo do mês, produção operadora × unidade, totais, evolução de 6 meses, causas e motivos |
+| `fila-revisoes-AAAA-MM-DD.xlsx` | Fila → Exportar Excel | `GET /api/revisoes/exportar?formato=xlsx` | Ler e imprimir a fila filtrada; aba Resumo por situação e operadora |
+| `fila-revisoes-AAAA-MM-DD.csv` | Fila → CSV | `GET /api/revisoes/exportar` | Levar a fila para outro sistema |
+| `dados-titular-ID.xlsx` | Privacidade → Baixar Excel | `GET /api/privacidade/titulares/:id/exportar` | Entregar ao cliente o que temos dele (LGPD, pedido de acesso) |
+| `dados-titular-ID.json` | Privacidade → JSON | gerado no navegador | Portabilidade (outro sistema importa) |
+
+- **Um visual só (`lib/planilha.ts`):** toda aba tem título no vermelho da marca, "Gerado em ... por ..." com os filtros, cabeçalho congelado, filtro por coluna, linhas alternadas, linha de total e barras nas porcentagens. Já sai pronta para imprimir (A4 paisagem, cabe na largura, cabeçalho repetido e "Página X de Y").
+- **Datas de verdade:** datas vão como data do Excel (ordenam e filtram). Datas "só dia" já estão à meia-noite UTC e vão direto; momentos (hora da ligação) passam por `momentoLocal()` porque o Excel não guarda fuso.
+- **LGPD:** a fila nunca leva CPF; o Excel do titular leva o CPF completo porque é para o próprio cliente, e só o Admin baixa. Toda exportação com dado de cliente fica na auditoria (`FILA_EXPORTADA` com o formato, `DADOS_TITULAR_CONSULTADOS`). Nome de arquivo só com datas e números, nunca dado pessoal.
 - **Operadora só vê os próprios números:** como na fila, a rota troca o filtro `operador` pelo id dela.
 
 ### WhatsApp na mesma aba (extensão)

@@ -114,6 +114,7 @@ Frontend:
 - [x] Tela com tabela Bootstrap, filtros guardados na URL e *badges* coloridos por situação
 - [x] Distribuir clientes entre colaboradores: atribuir em lote (`PATCH /api/revisoes/atribuir`) e dividir em partes iguais (`POST /api/revisoes/distribuir`)
 - [x] Botão **Exportar** (CSV para Excel: `;`, acentos e sem CPF)
+- [x] **Exportar Excel** da fila: planilha formatada (filtros no cabeçalho, datas de verdade, aba Resumo); o CSV continua
 
 > Os dois itens abertos são feitos junto com a Etapa 6, quando a fila passar a nascer da importação. Até lá, a fila usa os dados fictícios do seed.
 
@@ -165,7 +166,8 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 - [x] % concluídos da base por unidade
 - [x] Causas de "falou e não agendou" por operadora × unidade, com %
 - [x] Gráficos com `react-chartjs-2` e filtros por mês, unidade e operadora (guardados na URL)
-- [x] Exportar o relatório em Excel (`exceljs`, 4 abas, sem dados de clientes)
+- [x] Exportar o relatório em Excel (`exceljs`, sem dados de clientes)
+- [x] Planilhas com visual único (`lib/planilha.ts`): cor da marca, quem gerou e quando, filtros, linhas alternadas, total, filtro por coluna, barras nas taxas e pronta para imprimir; abas novas **Resumo**, **Evolução** e **Motivos**
 - [x] Regra do mês documentada em [docs/regras-de-negocio.md](docs/regras-de-negocio.md) (seção 5.1) e conferida com um mês fictício feito à mão (`npm run test` em `apps/api`)
 
 **Pronto quando:** o relatório de um mês fictício bate com o cálculo feito à mão.
@@ -173,7 +175,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 ---
 
 ## Etapa 11 — Qualidade e publicação
-- [x] Testes automáticos com `vitest` nos dois apps (131 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos, ataques)
+- [x] Testes automáticos com `vitest` nos dois apps (138 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos, ataques)
 - [x] Testes da regra de cruzamento, a parte mais crítica (`services/importacao/cruzamento.test.ts` com os arquivos de `db/seed/`, mais os testes de rota da importação)
 - [x] Lint e Prettier nos dois apps. O lint usa **oxlint** em vez de ESLint: o plugin de TypeScript do ESLint ainda não funciona com o TypeScript 7 (compilador nativo) usado no projeto; o oxlint aplica as mesmas regras. Avisos bloqueiam o `npm run check`
 - [x] Rotina de backup do banco (`npm run db:backup`) e teste de restauração (`npm run db:testar-backup`), testados localmente

@@ -100,7 +100,7 @@ Na tela do cliente, clique em **Marcar como concluída**. Se marcou por engano, 
 > Quando o Gestor importa o espelhamento de OS, o sistema conclui sozinho as revisões que já têm OS do mesmo km.
 
 ### 2.4 Minha carteira
-Menu **Fila de revisões** (para você aparece como **Minha carteira**): todos os seus clientes, com filtros por situação, revisão (km), mês de venda e busca por nome, chassi ou celular. **Exportar** baixa a lista em CSV, que abre no Excel (sem CPF).
+Menu **Fila de revisões** (para você aparece como **Minha carteira**): todos os seus clientes, com filtros por situação, revisão (km), mês de venda e busca por nome, chassi ou celular. **Exportar Excel** baixa a lista com os filtros da tela numa planilha pronta para ler e imprimir, com uma aba **Resumo** (quantas por situação e por operadora). O botão **CSV** ao lado baixa a mesma lista para levar a outro sistema. Nenhum dos dois leva CPF.
 
 ### 2.5 Dashboard
 Mostra os **seus** números do mês: clientes trabalhados, conseguiu falar, agendados e concluídos, e as causas de não agendamento.
@@ -131,7 +131,7 @@ Menu **Fila de revisões**:
 Gestor também pode registrar ligações e concluir revisões de qualquer carteira (para cobrir uma operadora, por exemplo).
 
 ### 3.3 Dashboard e relatório do mês
-Menu **Dashboard**: os números da equipe no mês, por operadora e unidade, com as taxas de contato, agendamento e conclusão e as causas de não agendamento. **Exportar Excel** baixa o relatório de produção, no formato da planilha mensal, só com números (sem dados de clientes).
+Menu **Dashboard**: os números da equipe no mês, por operadora e unidade, com as taxas de contato, agendamento e conclusão e as causas de não agendamento. **Exportar Excel** baixa o relatório de produção, só com números (sem dados de clientes). A primeira aba, **Resumo**, traz os números do mês e os destaques; depois vêm **Produção** (no formato da planilha mensal), **Por unidade**, **Por operadora**, **Evolução** (os últimos 6 meses de cada operadora), **Causas** e **Motivos**. Em cada aba dá para filtrar pelas setinhas do cabeçalho, e a impressão já sai numa folha deitada.
 
 Como cada número é contado: [regras-de-negocio.md, seção 5.1](regras-de-negocio.md#51-como-o-sistema-conta-o-mês-etapa-10).
 
@@ -159,7 +159,7 @@ Aba **Auditoria:** quem fez o quê e quando (logins, ligações, conclusões, di
 ### 5.2 Privacidade (LGPD): pedidos dos clientes
 Menu **Privacidade (LGPD)**. Antes de qualquer coisa, **confirme a identidade** de quem pede.
 
-- **O cliente quer saber o que temos dele:** busque pelo CPF (ou nome), clique em **Ver dados** e em **Baixar dados (arquivo)**. Responda em até 15 dias.
+- **O cliente quer saber o que temos dele:** busque pelo CPF (ou nome), clique em **Ver dados** e em **Baixar Excel (para o cliente)**. Responda em até 15 dias.
 - **O cliente quer que os dados sejam apagados:** na mesma tela, digite `ANONIMIZAR` e clique em **Anonimizar**. O nome vira "CLIENTE ANONIMIZADO", CPF, celular e observações são apagados e as revisões saem da fila. **Não tem volta.** As ligações continuam contando nos relatórios, sem identificar o cliente.
 
 Procedimento completo, prazo de guarda e decisões pendentes da empresa: [lgpd.md](lgpd.md).

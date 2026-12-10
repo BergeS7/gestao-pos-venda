@@ -57,6 +57,14 @@ export const filtrosRevisoesSchema = z.object({
 /** Filtros já validados. */
 export type FiltrosRevisoes = z.infer<typeof filtrosRevisoesSchema>;
 
+/**
+ * Exportação da fila: os mesmos filtros + o formato do arquivo.
+ * csv (padrão, para outros sistemas) ou xlsx (Excel formatado, para ler e imprimir).
+ */
+export const exportarRevisoesSchema = filtrosRevisoesSchema.extend({
+  formato: z.enum(["csv", "xlsx"]).default("csv"),
+});
+
 // ---------------------------------------------------------------------------
 // Listagem: filtros + paginação
 // ---------------------------------------------------------------------------

@@ -41,7 +41,7 @@ Os dados vêm dos relatórios exportados do sistema Cloud da concessionária, os
 
 1. Confirme a identidade de quem pede (por exemplo, documento com foto na loja, ou contato pelo celular cadastrado).
 2. O Admin abre **Privacidade (LGPD)**, busca pelo CPF e clica em **Ver dados**.
-3. **Baixar dados (arquivo)** gera um `.json` com tudo: cadastro, motos, revisões e ligações. Para entregar ao cliente, pode-se imprimir a tela ou converter o arquivo num documento simples.
+3. **Baixar Excel (para o cliente)** gera uma planilha legível com tudo: **Cadastro** (com CPF completo, origem e finalidade dos dados), **Motos e revisões** e **Ligações** (data, resultado, motivo, observações e quem ligou). Pode ser impressa (já sai formatada para A4) ou enviada ao cliente. O botão **JSON** gera o mesmo conteúdo em formato que outro sistema importa (portabilidade, art. 18, V).
 4. A consulta fica na auditoria (`DADOS_TITULAR_CONSULTADOS`).
 
 Prazo legal de resposta: em formato simplificado, imediatamente; a declaração completa, em até **15 dias** (art. 19).

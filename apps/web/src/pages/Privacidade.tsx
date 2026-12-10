@@ -186,9 +186,25 @@ export default function Privacidade() {
         <div className="card border-0 shadow-sm mb-3">
           <div className="card-header bg-white d-flex flex-wrap align-items-center gap-2">
             <h2 className="h6 mb-0 me-auto">Dados guardados de {dados.nome}</h2>
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => baixarJson(dados)}>
+            {/* Excel: para entregar ao cliente (pedido de acesso). JSON: portabilidade
+                (formato que outro sistema importa). Os dois ficam na auditoria. */}
+            <a
+              className="btn btn-sm btn-primary"
+              href={`/api/privacidade/titulares/${dados.id}/exportar`}
+              download
+              title="Planilha legível para entregar ao cliente"
+            >
+              <i className="bi bi-file-earmark-excel me-1" aria-hidden="true" />
+              Baixar Excel (para o cliente)
+            </a>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => baixarJson(dados)}
+              title="Arquivo JSON, para levar os dados a outro sistema (portabilidade)"
+            >
               <i className="bi bi-download me-1" aria-hidden="true" />
-              Baixar dados (arquivo)
+              JSON
             </button>
           </div>
           <div className="card-body">

@@ -1,40 +1,51 @@
 /**
- * services/relatoriosExcel.ts — Relatório de produção em Excel (.xlsx) (Etapa 10)
+ * services/relatoriosExcel.ts — Relatório de produção em Excel (.xlsx)
  *
- * Transforma o Relatorio (services/relatorios.ts) numa planilha com 4 abas,
- * no mesmo espírito da planilha feita à mão hoje:
- *   1. Produção     → operadora × unidade, com os números e as 4 taxas
- *   2. Por unidade  → totais de cada unidade (inclui % concluídos da base)
- *   3. Por operadora→ rankings de cada operadora
- *   4. Causas       → motivos de "falou e não agendou" por operadora × unidade
+ * Baixado no Dashboard ("Exportar Excel"), rota GET /api/relatorios/producao/exportar.
+ * Visual padrão das planilhas: lib/planilha.ts.
  *
- * As taxas vão como número (0,25) com formato de porcentagem, para quem
- * abrir no Excel poder somar, ordenar e fazer gráfico.
+ * ABAS (nesta ordem):
+ *  1. Resumo        — os números do mês em destaque (clientes, falou, agendou,
+ *                     concluiu e as quatro taxas), período e filtros;
+ *  2. Produção      — operadora × unidade, como a planilha que a equipe usava;
+ *  3. Por unidade   — totais de STI, ZDC e BRT;
+ *  4. Por operadora — totais de cada operadora;
+ *  5. Evolução      — as quatro taxas e os agendados de cada operadora nos
+ *                     últimos meses (o mesmo do gráfico do Dashboard);
+ *  6. Causas        — falou e não agendou: motivo por operadora × unidade;
+ *  7. Motivos       — resumo das causas, do motivo mais citado ao menos.
  *
- * Biblioteca: exceljs (https://github.com/exceljs/exceljs).
- * Não há dados de clientes (nome, CPF, telefone) neste arquivo: só contagens.
+ * As taxas vêm como fração (0,25) e aparecem como porcentagem (25,0%), com
+ * barras dentro da célula para comparar de longe. Taxa sem base (divisão por
+ * zero) fica em branco, nunca 0%.
  */
 
-import ExcelJS from "exceljs";
-import type { Contagem, Relatorio } from "./relatorios.js";
+import type ExcelJS from "exceljs";
+import {
+  criarTabela,
+  linhaDeOrigem,
+  novoLivro,
+  paraBuffer,
+  PRIMEIRA_LINHA,
+  type Celula,
+  type ColunaPlanilha,
+} from "../lib/planilha.js";
+import type { Contagem, MesEvolucao, Relatorio } from "./relatorios.js";
 
-/** Vermelho da marca (sem o "#"), usado no cabeçalho das tabelas. */
-const COR_CABECALHO = "FFCC0000";
-
-/** Colunas numéricas comuns às abas de produção. */
-const COLUNAS_CONTAGEM: { titulo: string; campo: keyof Contagem; porcentagem?: boolean }[] = [
-  { titulo: "Total de clientes", campo: "total" },
-  { titulo: "Conseguiu falar", campo: "falou" },
-  { titulo: "Não conseguiu", campo: "naoFalou" },
-  { titulo: "Agendados", campo: "agendados" },
-  { titulo: "Concluídos", campo: "concluidos" },
-  { titulo: "% contato", campo: "taxaContato", porcentagem: true },
-  { titulo: "% agendamento", campo: "taxaAgendamento", porcentagem: true },
-  { titulo: "% conclusão", campo: "taxaConclusao", porcentagem: true },
-  { titulo: "% concluídos da base", campo: "taxaConcluidosBase", porcentagem: true },
+/** Colunas de contagem e taxa, na ordem da planilha manual da equipe. */
+const COLUNAS_CONTAGEM: (ColunaPlanilha & { campo: keyof Contagem })[] = [
+  { titulo: "Total de clientes", campo: "total", tipo: "inteiro" },
+  { titulo: "Conseguiu falar", campo: "falou", tipo: "inteiro" },
+  { titulo: "Não conseguiu", campo: "naoFalou", tipo: "inteiro" },
+  { titulo: "Agendados", campo: "agendados", tipo: "inteiro" },
+  { titulo: "Concluídos", campo: "concluidos", tipo: "inteiro" },
+  { titulo: "% contato", campo: "taxaContato", tipo: "porcentagem" },
+  { titulo: "% agendamento", campo: "taxaAgendamento", tipo: "porcentagem" },
+  { titulo: "% conclusão", campo: "taxaConclusao", tipo: "porcentagem" },
+  { titulo: "% concluídos da base", campo: "taxaConcluidosBase", tipo: "porcentagem" },
 ];
 
-/** Nome do mês por extenso: "2026-10" → "outubro de 2026". */
+/** "2026-11" → "novembro de 2026". */
 export function mesPorExtenso(mes: string): string {
   const [ano, m] = mes.split("-").map(Number);
   return new Date(Date.UTC(ano, m - 1, 15)).toLocaleDateString("pt-BR", {
@@ -44,120 +55,199 @@ export function mesPorExtenso(mes: string): string {
   });
 }
 
-/**
- * Cria uma aba com título, cabeçalho em vermelho e as linhas dadas.
- * `fixas` são as colunas de texto à esquerda (ex.: Operadora, Unidade).
- */
-function criarAba(
-  livro: ExcelJS.Workbook,
-  nome: string,
-  titulo: string,
-  fixas: string[],
-  colunas: { titulo: string; porcentagem?: boolean }[],
-  linhas: (string | number | null)[][],
-  linhaTotal?: (string | number | null)[],
-) {
-  const aba = livro.addWorksheet(nome, { views: [{ state: "frozen", ySplit: 3 }] });
-
-  // Linha 1: título; linha 2 em branco; linha 3: cabeçalho
-  aba.getCell("A1").value = titulo;
-  aba.getCell("A1").font = { bold: true, size: 14 };
-
-  const cabecalho = aba.getRow(3);
-  [...fixas, ...colunas.map((c) => c.titulo)].forEach((t, i) => {
-    const celula = cabecalho.getCell(i + 1);
-    celula.value = t;
-    celula.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    celula.fill = { type: "pattern", pattern: "solid", fgColor: { argb: COR_CABECALHO } };
-    celula.alignment = { vertical: "middle", horizontal: i < fixas.length ? "left" : "center", wrapText: true };
-  });
-  cabecalho.height = 30;
-
-  for (const valores of linhas) aba.addRow(valores);
-  if (linhaTotal) aba.addRow(linhaTotal).font = { bold: true };
-
-  // Largura e formato de cada coluna
-  fixas.forEach((_, i) => (aba.getColumn(i + 1).width = i === 0 ? 30 : 14));
-  colunas.forEach((c, i) => {
-    const coluna = aba.getColumn(fixas.length + i + 1);
-    coluna.width = 14;
-    if (c.porcentagem) coluna.numFmt = "0.0%";
-  });
-  return aba;
+/** "2026-11" → "nov/26", para cabeçalhos curtos. */
+export function mesCurto(mes: string): string {
+  const [ano, m] = mes.split("-").map(Number);
+  const nome = new Date(Date.UTC(ano, m - 1, 15)).toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" });
+  return `${nome.replace(".", "")}/${String(ano).slice(2)}`;
 }
 
-/** Valores de uma Contagem na ordem de COLUNAS_CONTAGEM. */
 function valores(c: Contagem): (number | null)[] {
   return COLUNAS_CONTAGEM.map((col) => c[col.campo]);
 }
 
-/**
- * Gera o arquivo .xlsx do relatório.
- * @param descricaoFiltro texto que vai no título (ex.: "Unidade STI")
- * @returns o conteúdo do arquivo, pronto para enviar na resposta HTTP
- */
-export async function gerarExcelProducao(relatorio: Relatorio, descricaoFiltro: string): Promise<Buffer> {
-  const livro = new ExcelJS.Workbook();
-  livro.creator = "RevisOn — Gestão Pós-Venda · Maranhão Motos";
-  livro.created = new Date();
+export type OpcoesExcelProducao = {
+  /** Filtros escolhidos, em texto (ex.: "Unidade STI"). */
+  filtros: string[];
+  /** Nome de quem baixou (vai no cabeçalho de cada aba). */
+  usuario: string;
+  /** Meses para a aba Evolução (do mais antigo ao mais novo). Sem isso, a aba não sai. */
+  evolucao?: MesEvolucao[];
+};
 
+/**
+ * Aba "Resumo": um quadro de indicadores, um por linha, com o valor ao lado.
+ * Fica fora do padrão de tabela (criarTabela) porque é um quadro, não uma lista.
+ */
+function abaResumo(livro: ExcelJS.Workbook, relatorio: Relatorio, origem: string) {
+  const t = relatorio.total;
+  const linhas: [string, Celula, string][] = [
+    ["Clientes trabalhados", t.total, "inteiro"],
+    ["Conseguiu falar", t.falou, "inteiro"],
+    ["Não conseguiu falar", t.naoFalou, "inteiro"],
+    ["Agendados", t.agendados, "inteiro"],
+    ["Concluídos (fez a revisão)", t.concluidos, "inteiro"],
+    ["Taxa de contato", t.taxaContato, "porcentagem"],
+    ["Taxa de agendamento (de quem falou)", t.taxaAgendamento, "porcentagem"],
+    ["Taxa de conclusão (de quem agendou)", t.taxaConclusao, "porcentagem"],
+    ["Concluídos da base", t.taxaConcluidosBase, "porcentagem"],
+  ];
+  const aba = criarTabela(livro, {
+    aba: "Resumo",
+    titulo: `Pós-venda — ${mesPorExtenso(relatorio.mes)}`,
+    subtitulo: origem,
+    colunas: [
+      { titulo: "Indicador", largura: 40 },
+      { titulo: "Valor", tipo: "inteiro", largura: 16 },
+    ],
+    linhas: linhas.map(([nome, valor]) => [nome, valor]),
+    filtro: false,
+    barrasNasPorcentagens: false,
+  });
+  // Formato de cada valor (a coluna mistura números e porcentagens)
+  linhas.forEach(([, , tipo], i) => {
+    const celula = aba.getCell(PRIMEIRA_LINHA + i, 2);
+    celula.numFmt = tipo === "porcentagem" ? "0.0%" : "#,##0";
+    celula.font = { bold: true, size: 12 };
+  });
+
+  // Destaques abaixo do quadro: melhor unidade e motivo mais citado
+  const destaques: string[] = [];
+  const melhorUnidade = [...relatorio.porUnidade]
+    .filter((u) => u.taxaAgendamento !== null)
+    .sort((a, b) => (b.taxaAgendamento ?? 0) - (a.taxaAgendamento ?? 0))[0];
+  if (melhorUnidade)
+    destaques.push(
+      `Maior taxa de agendamento: ${melhorUnidade.unidade.sigla} (${((melhorUnidade.taxaAgendamento ?? 0) * 100).toFixed(1).replace(".", ",")}%)`,
+    );
+  const motivo = relatorio.causasResumo[0];
+  if (motivo) destaques.push(`Motivo mais citado para não agendar: ${motivo.motivo} (${motivo.quantidade})`);
+  const inicio = PRIMEIRA_LINHA + linhas.length + 1;
+  destaques.forEach((texto, i) => {
+    const celula = aba.getCell(inicio + i, 1);
+    celula.value = `• ${texto}`;
+    celula.font = { size: 10, color: { argb: "FF444444" } };
+  });
+}
+
+/** Aba "Evolução": uma linha por operadora × indicador, uma coluna por mês. */
+function abaEvolucao(livro: ExcelJS.Workbook, meses: MesEvolucao[], origem: string) {
+  const nomes = new Map<string, string>();
+  for (const m of meses) for (const o of m.porOperadora) nomes.set(String(o.operadora.id), o.operadora.nome);
+  const indicadores: { rotulo: string; campo: keyof Contagem; tipo: "inteiro" | "porcentagem" }[] = [
+    { rotulo: "Agendados", campo: "agendados", tipo: "inteiro" },
+    { rotulo: "% contato", campo: "taxaContato", tipo: "porcentagem" },
+    { rotulo: "% agendamento", campo: "taxaAgendamento", tipo: "porcentagem" },
+    { rotulo: "% conclusão", campo: "taxaConclusao", tipo: "porcentagem" },
+  ];
+  const linhas: Celula[][] = [];
+  const tipos: string[] = [];
+  const ordem = [...nomes.entries()].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+  for (const ind of indicadores) {
+    for (const [id, nome] of ordem) {
+      linhas.push([
+        nome,
+        ind.rotulo,
+        ...meses.map((m) => m.porOperadora.find((o) => String(o.operadora.id) === id)?.[ind.campo] ?? null),
+      ]);
+      tipos.push(ind.tipo);
+    }
+    linhas.push(["Equipe toda", ind.rotulo, ...meses.map((m) => m.total[ind.campo])]);
+    tipos.push(ind.tipo);
+  }
+  const aba = criarTabela(livro, {
+    aba: "Evolução",
+    titulo: `Evolução por operadora — ${mesPorExtenso(meses[0].mes)} a ${mesPorExtenso(meses.at(-1)!.mes)}`,
+    subtitulo: origem,
+    colunas: [
+      { titulo: "Operadora", largura: 26 },
+      { titulo: "Indicador", largura: 16 },
+      ...meses.map((m) => ({ titulo: mesCurto(m.mes), tipo: "inteiro" as const, largura: 10 })),
+    ],
+    linhas,
+    barrasNasPorcentagens: false,
+  });
+  // Cada linha no formato do seu indicador; "Equipe toda" em negrito
+  linhas.forEach((l, i) => {
+    const linha = aba.getRow(PRIMEIRA_LINHA + i);
+    for (let c = 3; c <= 2 + meses.length; c++) linha.getCell(c).numFmt = tipos[i] === "porcentagem" ? "0.0%" : "#,##0";
+    if (l[0] === "Equipe toda") linha.font = { bold: true };
+  });
+}
+
+/**
+ * Monta a planilha de produção do mês.
+ * @returns o arquivo .xlsx em memória
+ */
+export async function gerarExcelProducao(relatorio: Relatorio, opcoes: OpcoesExcelProducao): Promise<Buffer> {
+  const livro = novoLivro();
   const periodo = mesPorExtenso(relatorio.mes);
-  const sufixo = descricaoFiltro ? ` — ${descricaoFiltro}` : "";
+  const origem = linhaDeOrigem(opcoes.usuario, [`Mês ${periodo}`, ...opcoes.filtros]);
   const totalGeral = valores(relatorio.total);
 
-  criarAba(
-    livro,
-    "Produção",
-    `Produção da equipe de pós-venda — ${periodo}${sufixo}`,
-    ["Operadora", "Unidade"],
-    COLUNAS_CONTAGEM,
-    relatorio.linhas.map((l) => [l.operadora.nome, l.unidade.sigla, ...valores(l)]),
-    ["Total geral", "", ...totalGeral],
-  );
+  abaResumo(livro, relatorio, origem);
 
-  criarAba(
-    livro,
-    "Por unidade",
-    `Por unidade — ${periodo}${sufixo}`,
-    ["Unidade"],
-    COLUNAS_CONTAGEM,
-    relatorio.porUnidade.map((u) => [`${u.unidade.sigla} — ${u.unidade.nome}`, ...valores(u)]),
-    ["Total geral", ...totalGeral],
-  );
+  criarTabela(livro, {
+    aba: "Produção",
+    titulo: `Produção da equipe de pós-venda — ${periodo}`,
+    subtitulo: origem,
+    colunas: [{ titulo: "Operadora", largura: 28 }, { titulo: "Unidade", largura: 10 }, ...COLUNAS_CONTAGEM],
+    linhas: relatorio.linhas.map((l) => [l.operadora.nome, l.unidade.sigla, ...valores(l)]),
+    total: ["Total geral", "", ...totalGeral],
+  });
 
-  criarAba(
-    livro,
-    "Por operadora",
-    `Por operadora — ${periodo}${sufixo}`,
-    ["Operadora"],
-    COLUNAS_CONTAGEM,
-    relatorio.porOperadora.map((o) => [o.operadora.nome, ...valores(o)]),
-    ["Total geral", ...totalGeral],
-  );
+  criarTabela(livro, {
+    aba: "Por unidade",
+    titulo: `Por unidade — ${periodo}`,
+    subtitulo: origem,
+    colunas: [{ titulo: "Unidade", largura: 28 }, ...COLUNAS_CONTAGEM],
+    linhas: relatorio.porUnidade.map((u) => [`${u.unidade.sigla} — ${u.unidade.nome}`, ...valores(u)]),
+    total: ["Total geral", ...totalGeral],
+  });
 
-  // Causas: detalhe por operadora × unidade e, ao lado do total, o % de cada linha
+  criarTabela(livro, {
+    aba: "Por operadora",
+    titulo: `Por operadora — ${periodo}`,
+    subtitulo: origem,
+    colunas: [{ titulo: "Operadora", largura: 28 }, ...COLUNAS_CONTAGEM],
+    linhas: relatorio.porOperadora.map((o) => [o.operadora.nome, ...valores(o)]),
+    total: ["Total geral", ...totalGeral],
+  });
+
+  if (opcoes.evolucao?.length) abaEvolucao(livro, opcoes.evolucao, origem);
+
+  // Causas: da combinação mais frequente para a menos frequente
   const totalCausas = relatorio.causas.reduce((s, c) => s + c.quantidade, 0);
-  const abaCausas = criarAba(
-    livro,
-    "Causas",
-    `Falou e não agendou: causas — ${periodo}${sufixo}`,
-    ["Operadora", "Unidade", "Motivo"],
-    [{ titulo: "Quantidade" }, { titulo: "% do total", porcentagem: true }],
-    relatorio.causas.map((c) => [
-      c.operadora.nome,
-      c.unidade.sigla,
-      c.motivo,
-      c.quantidade,
-      c.quantidade / totalCausas,
-    ]),
-    ["Total geral", "", "", totalCausas, totalCausas ? 1 : null],
-  );
-  abaCausas.getColumn(3).width = 34;
+  const causas = [...relatorio.causas].sort((a, b) => b.quantidade - a.quantidade);
+  criarTabela(livro, {
+    aba: "Causas",
+    titulo: `Falou e não agendou: causas — ${periodo}`,
+    subtitulo: origem,
+    colunas: [
+      { titulo: "Operadora", largura: 26 },
+      { titulo: "Unidade", largura: 10 },
+      { titulo: "Motivo", largura: 36 },
+      { titulo: "Quantidade", tipo: "inteiro" },
+      { titulo: "% do total", tipo: "porcentagem" },
+    ],
+    linhas: causas.map((c) => [c.operadora.nome, c.unidade.sigla, c.motivo, c.quantidade, c.quantidade / totalCausas]),
+    total: ["Total geral", "", "", totalCausas, totalCausas ? 1 : null],
+    vazio: "Nenhuma ligação em que o cliente falou e não agendou neste mês.",
+  });
 
-  // Resumo por motivo, abaixo do detalhe
-  abaCausas.addRow([]);
-  abaCausas.addRow(["Resumo por motivo"]).font = { bold: true };
-  for (const r of relatorio.causasResumo) abaCausas.addRow(["", "", r.motivo, r.quantidade, r.percentual]);
+  criarTabela(livro, {
+    aba: "Motivos",
+    titulo: `Motivos para não agendar — ${periodo}`,
+    subtitulo: origem,
+    colunas: [
+      { titulo: "Motivo", largura: 40 },
+      { titulo: "Quantidade", tipo: "inteiro" },
+      { titulo: "% do total", tipo: "porcentagem" },
+    ],
+    linhas: relatorio.causasResumo.map((r) => [r.motivo, r.quantidade, r.percentual]),
+    total: ["Total geral", totalCausas, totalCausas ? 1 : null],
+    vazio: "Nenhuma ligação em que o cliente falou e não agendou neste mês.",
+  });
 
-  return Buffer.from(await livro.xlsx.writeBuffer());
+  return paraBuffer(livro);
 }

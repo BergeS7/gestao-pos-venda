@@ -354,12 +354,12 @@ Todas as rotas, menos `/api/health` e `/api/auth/*`, exigem login. Sem login a r
 | `POST /api/usuarios/:id/senha` | Corpo `{ senhaProvisoria }`: redefine a senha (só Admin) |
 | `GET /api/auditoria` | Últimas alterações, paginado (só Admin) |
 | `GET /api/revisoes` | Fila de revisões com veículo, cliente, unidade e operadora (a operadora recebe só a carteira dela). Aceita `busca`, `unidade`, `operador` (id ou `sem`), `km`, `situacao`, `mesVenda` (AAAA-MM), `pagina` e `porPagina` (máximo 100) |
-| `GET /api/revisoes/exportar` | Baixa a fila filtrada em CSV (mesmos filtros, até 20.000 linhas, sem CPF) |
+| `GET /api/revisoes/exportar` | Baixa a fila filtrada (mesmos filtros, até 20.000 linhas, sem CPF). `formato=csv` (padrão, para outros sistemas) ou `formato=xlsx` (Excel formatado, com aba Resumo) |
 | `GET /api/revisoes/agenda` | Agenda do dia: seções `ligarHoje`, `agendadosHoje`, `agendadosPassados`, `buscarContato` e `semContato` (até 50 cada, com o total), mais `proximosDias`. Aceita `unidade` e `operador`; a operadora recebe só a carteira dela |
 | `PATCH /api/revisoes/atribuir` | Corpo `{ ids, operadorId }`: passa as revisões para uma operadora (`null` tira a operadora) |
 | `POST /api/revisoes/distribuir` | Corpo `{ operadorIds, filtros }`: divide em partes iguais as revisões sem operadora do filtro |
 | `GET /api/relatorios/producao` | Relatório mensal de produção (Dashboard). Aceita `mes` (AAAA-MM, padrão: mês atual), `unidade` e `operador`. A operadora recebe só os próprios números |
-| `GET /api/relatorios/producao/exportar` | O mesmo relatório em Excel (`producao-AAAA-MM.xlsx`, 4 abas, só contagens) |
+| `GET /api/relatorios/producao/exportar` | O mesmo relatório em Excel (`producao-AAAA-MM.xlsx`: Resumo, Produção, Por unidade, Por operadora, Evolução de 6 meses, Causas e Motivos; só contagens) |
 | `GET /api/relatorios/evolucao` | Vários meses seguidos (`meses`, de 2 a 12, padrão 6) terminando em `mes`: total e linha de cada operadora por mês. Mesmos filtros; a operadora recebe só a própria linha |
 | `GET /api/unidades` | Unidades (STI, ZDC, BRT) |
 | `GET /api/operadoras` | Operadoras ativas (sem e-mail) |
@@ -417,6 +417,7 @@ Acessos a dados de clientes ficam na auditoria (quem abriu a tela do cliente, qu
 |---|---|
 | `GET /api/privacidade/titulares?busca=` | Clientes por CPF/CNPJ (exato) ou parte do nome; documento mascarado |
 | `GET /api/privacidade/titulares/:id` | Tudo o que o sistema guarda sobre o cliente (registrado na auditoria) |
+| `GET /api/privacidade/titulares/:id/exportar` | O mesmo em Excel legível para entregar ao cliente (`dados-titular-ID.xlsx`: Cadastro, Motos e revisões, Ligações; registrado na auditoria) |
 | `POST /api/privacidade/titulares/:id/anonimizar` | Apaga nome, CPF, celular e observações; tira da fila. Corpo `{ "confirmacao": "ANONIMIZAR" }` |
 
 ### ✅ Conferência automática no GitHub (CI)

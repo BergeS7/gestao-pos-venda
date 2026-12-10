@@ -22,7 +22,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hoje, somarDias } from "../lib/datas.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { entrar, enviarArquivos, iniciarApi, pararApi, req, USUARIOS_TESTE as U } from "../teste/cliente.js";
+import ExcelJS from "exceljs";
+import { baseAtual, entrar, enviarArquivos, iniciarApi, pararApi, req, USUARIOS_TESTE as U } from "../teste/cliente.js";
 
 /** Formato de cada item da fila, só com o que os testes usam. */
 type ItemFila = {
@@ -32,6 +33,17 @@ type ItemFila = {
   operador: { id: number } | null;
   veiculo: { cliente: { id: number } };
 };
+
+/** Baixa um .xlsx da API e abre com o ExcelJS (confere status, tipo e nome do arquivo). */
+async function baixarExcel(caminho: string, cookie: string): Promise<ExcelJS.Workbook> {
+  const r = await fetch(baseAtual() + caminho, { headers: { cookie } });
+  expect(r.status).toBe(200);
+  expect(r.headers.get("content-type")).toContain("spreadsheetml");
+  expect(r.headers.get("content-disposition")).toMatch(/attachment; filename="[\w.-]+\.xlsx"/);
+  const livro = new ExcelJS.Workbook();
+  await livro.xlsx.load(await r.arrayBuffer());
+  return livro;
+}
 
 describe.skipIf(!process.env.DATABASE_URL_TESTE)("rotas da API (banco de testes)", () => {
   /** Cookies de sessão de cada perfil, obtidos uma vez. */
@@ -226,6 +238,32 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("rotas da API (banco de testes)
       expect(cabecalho).toContain("Chassi");
       expect(cabecalho).not.toMatch(/CPF/i);
     });
+
+    it("Excel da fila: planilha formatada, com resumo e sem CPF", async () => {
+      const livro = await baixarExcel("/api/revisoes/exportar?formato=xlsx&unidade=STI", sessao.gestor);
+      expect(livro.worksheets.map((a) => a.name)).toEqual(["Fila de revisões", "Resumo"]);
+      const aba = livro.getWorksheet("Fila de revisões")!;
+      expect(String(aba.getCell("A2").value)).toContain("Unidade STI");
+      const cabecalho = (aba.getRow(4).values as unknown[]).join("|");
+      expect(cabecalho).toContain("Chassi");
+      expect(cabecalho).not.toMatch(/CPF/i);
+      expect(aba.autoFilter).toBeTruthy();
+      expect((await req("GET", "/api/revisoes/exportar?formato=pdf", { cookie: sessao.gestor })).status).toBe(400);
+    });
+
+    it("Excel da produção: Resumo primeiro, Evolução e Motivos", async () => {
+      const livro = await baixarExcel("/api/relatorios/producao/exportar?mes=2026-11", sessao.gestor);
+      expect(livro.worksheets.map((a) => a.name)).toEqual([
+        "Resumo",
+        "Produção",
+        "Por unidade",
+        "Por operadora",
+        "Evolução",
+        "Causas",
+        "Motivos",
+      ]);
+      expect(String(livro.getWorksheet("Resumo")!.getCell("A1").value)).toContain("novembro de 2026");
+    });
   });
   describe("evolução por colaborador (Dashboard)", () => {
     it("devolve os meses pedidos, do mais antigo ao mais novo; a operadora só vê a própria linha", async () => {
@@ -260,6 +298,18 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("rotas da API (banco de testes)
       const acoes = await acoesAuditadas();
       expect(acoes).toContain("CLIENTE_VISUALIZADO");
       expect(acoes).toContain("FILA_EXPORTADA");
+    });
+
+    it("Excel do titular: só Admin, CPF completo e histórico de ligações", async () => {
+      const busca = await req("GET", "/api/privacidade/titulares?busca=000.000.000-01", { cookie: sessao.admin });
+      const id = busca.corpo[0].id;
+      expect((await req("GET", `/api/privacidade/titulares/${id}/exportar`, { cookie: sessao.gestor })).status).toBe(
+        403,
+      );
+      const livro = await baixarExcel(`/api/privacidade/titulares/${id}/exportar`, sessao.admin);
+      expect(livro.worksheets.map((a) => a.name)).toEqual(["Cadastro", "Motos e revisões", "Ligações"]);
+      expect(livro.getWorksheet("Cadastro")!.getCell("B6").value).toBe("000.000.000-01");
+      expect(await acoesAuditadas()).toContain("DADOS_TITULAR_CONSULTADOS");
     });
 
     it("só o Admin acessa a Privacidade", async () => {

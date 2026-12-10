@@ -40,12 +40,16 @@ import {
   agendaSchema,
   atribuirSchema,
   distribuirSchema,
-  filtrosRevisoesSchema,
+  exportarRevisoesSchema,
+  type FiltrosRevisoes,
   listarRevisoesSchema,
 } from "../schemas/revisoes.js";
 import { agendaDoDia } from "../services/agenda.js";
 import { ACOES, auditar } from "../services/auditoria.js";
 import { atribuirOperadora, distribuirRevisoes, listarParaExportar, listarRevisoes } from "../services/revisoes.js";
+import { gerarExcelFila } from "../services/filaExcel.js";
+import { TIPO_XLSX } from "../lib/planilha.js";
+import { prisma } from "../db/prisma.js";
 
 export const revisoesRouter = Router();
 
@@ -97,28 +101,59 @@ const colunasExportacao: ColunaCsv<LinhaExportacao>[] = [
 /**
  * GET /api/revisoes/exportar
  *
- * Aceita os mesmos filtros da listagem (a paginação é ignorada) e devolve um
- * arquivo CSV para download: fila-revisoes-AAAA-MM-DD.csv
+ * Aceita os mesmos filtros da listagem (a paginação é ignorada) e mais
+ * ?formato=csv (padrão) ou ?formato=xlsx. Devolve para download:
+ *  - fila-revisoes-AAAA-MM-DD.csv  (para outros sistemas);
+ *  - fila-revisoes-AAAA-MM-DD.xlsx (Excel formatado, services/filaExcel.ts).
  * Resposta 413 se passar do limite de linhas (ver MAX_EXPORTACAO).
  * LGPD: cada exportação fica na auditoria (FILA_EXPORTADA), com filtros e total de linhas.
  */
 revisoesRouter.get("/exportar", async (req, res) => {
-  const filtros = filtrarCarteira(req, validar(filtrosRevisoesSchema, req.query));
+  const { formato, ...resto } = validar(exportarRevisoesSchema, req.query);
+  const filtros = filtrarCarteira(req, resto);
   const linhas = await listarParaExportar(filtros);
-  // LGPD: o arquivo leva nome e celular dos clientes; fica registrado quem baixou e com quais filtros
+  const usuario = usuarioLogado(req);
+  // LGPD: o arquivo leva nome e celular dos clientes; fica registrado quem baixou, o formato e os filtros
   await auditar({
-    usuarioId: usuarioLogado(req).id,
+    usuarioId: usuario.id,
     acao: ACOES.FILA_EXPORTADA,
     entidade: "revisoes_alvo",
-    detalhes: { linhas: linhas.length, filtros: JSON.parse(JSON.stringify(filtros)) },
+    detalhes: { linhas: linhas.length, formato, filtros: JSON.parse(JSON.stringify(filtros)) },
   });
-
   const hoje = new Date().toISOString().slice(0, 10);
+
+  if (formato === "xlsx") {
+    const arquivo = await gerarExcelFila(linhas, { usuario: usuario.nome, filtros: await descreverFiltros(filtros) });
+    res.setHeader("Content-Type", TIPO_XLSX);
+    res.setHeader("Content-Disposition", `attachment; filename="fila-revisoes-${hoje}.xlsx"`);
+    res.send(arquivo);
+    return;
+  }
+
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   // attachment = o navegador baixa o arquivo em vez de abrir na tela
   res.setHeader("Content-Disposition", `attachment; filename="fila-revisoes-${hoje}.csv"`);
   res.send(gerarCsv(colunasExportacao, linhas));
 });
+
+/**
+ * Filtros da fila em texto, para o cabeçalho da planilha
+ * (ex.: ["Unidade STI", "Operadora Ana", "Situação Agendado"]).
+ */
+async function descreverFiltros(f: FiltrosRevisoes): Promise<string[]> {
+  const partes: string[] = [];
+  if (f.unidade) partes.push(`Unidade ${f.unidade}`);
+  if (f.operador === "sem") partes.push("Sem operadora");
+  else if (f.operador) {
+    const op = await prisma.usuario.findUnique({ where: { id: f.operador }, select: { nome: true } });
+    partes.push(`Operadora ${op?.nome ?? `#${f.operador}`}`);
+  }
+  if (f.situacao) partes.push(`Situação ${ROTULO_SITUACAO[f.situacao]}`);
+  if (f.km) partes.push(`Revisão de ${f.km.toLocaleString("pt-BR")} km`);
+  if (f.mesVenda) partes.push(`Vendidas em ${f.mesVenda.slice(5)}/${f.mesVenda.slice(0, 4)}`);
+  if (f.busca) partes.push(`Busca "${f.busca}"`);
+  return partes;
+}
 
 /**
  * GET /api/revisoes/agenda
