@@ -15,7 +15,9 @@
  *    marca da equipe), evolução dos últimos 6 meses (GET /api/relatorios/evolucao)
  *    e mapa de calor das causas (colaborador × motivo);
  *  - tabelas: operadora × unidade, por unidade, ranking por operadora e causas;
- *  - "Exportar Excel": baixa o mesmo relatório em .xlsx.
+ *  - "Exportar Excel": baixa o mesmo relatório em .xlsx;
+ *  - mês sem ligações: aviso com o motivo e botão para o último mês com
+ *    ligações (components/dashboard/MesVazio.tsx).
  *
  * Por perfil: a OPERADORA vê só os próprios números (a API garante; aqui o
  * filtro de operadora e as colunas de operadora somem). Dos gráficos por
@@ -31,6 +33,7 @@ import GraficoCausas from '../components/dashboard/GraficoCausas.tsx'
 import GraficoEvolucao from '../components/dashboard/GraficoEvolucao.tsx'
 import GraficoProducao from '../components/dashboard/GraficoProducao.tsx'
 import MapaCausas from '../components/dashboard/MapaCausas.tsx'
+import MesVazio from '../components/dashboard/MesVazio.tsx'
 import RankingTaxas from '../components/dashboard/RankingTaxas.tsx'
 import TabelaCausas from '../components/dashboard/TabelaCausas.tsx'
 import TabelaContagens from '../components/dashboard/TabelaContagens.tsx'
@@ -221,10 +224,23 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Mês sem ligações: explica o motivo e leva ao último mês com dados (MesVazio.tsx) */}
       {relatorio && vazio && !carregando && (
-        <div className="alert alert-light border" role="status">
-          Nenhuma ligação registrada em {mesPorExtenso(relatorio.mes)} com estes filtros.
-        </div>
+        <MesVazio
+          mes={mes}
+          mesAtual={mesAtual}
+          unidade={unidade}
+          operador={operador}
+          irParaMes={(m) => mudarFiltro('mes', m)}
+          limparFiltros={() =>
+            setParams((atual) => {
+              const novo = new URLSearchParams(atual)
+              novo.delete('unidade')
+              novo.delete('operador')
+              return novo
+            })
+          }
+        />
       )}
 
       {/* ---------- Relatório ---------- */}

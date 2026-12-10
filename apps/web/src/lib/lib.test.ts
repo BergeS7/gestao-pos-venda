@@ -27,6 +27,8 @@ import { pode, type Permissao } from './permissoes.ts'
 import { gerarSenhaProvisoria, problemaDaSenha } from './senhas.ts'
 import { linkWhatsApp } from './whatsapp.ts'
 import { contarContatos, textoContato, textoContatos } from './copiar.ts'
+import { ultimoMesComLigacoes } from './dashboard.ts'
+import type { MesEvolucao } from './api.ts'
 
 const usuario = (perfil: Perfil) => ({ id: 1, nome: 'Teste', perfil }) as UsuarioLogado
 
@@ -150,5 +152,21 @@ describe('copiar contatos', () => {
       'PEDRO - (98) 90000-0003',
     ])
     expect(contarContatos(lista)).toBe(3)
+  })
+})
+
+describe('dashboard', () => {
+  /** Mês da evolução só com o que a função usa (total e agendados). */
+  const mesCom = (mes: string, total: number, agendados = 0) =>
+    ({ mes, total: { total, agendados }, porOperadora: [] }) as unknown as MesEvolucao
+
+  it('acha o último mês ANTES do escolhido que tem ligações', () => {
+    const meses = [mesCom('2026-09', 50, 10), mesCom('2026-10', 30, 5), mesCom('2026-11', 0), mesCom('2026-12', 0)]
+    expect(ultimoMesComLigacoes(meses, '2026-12')).toEqual({ mes: '2026-10', clientes: 30, agendados: 5 })
+  })
+
+  it('ignora o próprio mês e devolve undefined se nenhum tiver ligação', () => {
+    expect(ultimoMesComLigacoes([mesCom('2026-11', 0), mesCom('2026-12', 9)], '2026-12')).toBeUndefined()
+    expect(ultimoMesComLigacoes([], '2026-12')).toBeUndefined()
   })
 })

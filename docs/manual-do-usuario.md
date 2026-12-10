@@ -133,6 +133,8 @@ Gestor também pode registrar ligações e concluir revisões de qualquer cartei
 ### 3.3 Dashboard e relatório do mês
 Menu **Dashboard**: os números da equipe no mês, por operadora e unidade, com as taxas de contato, agendamento e conclusão e as causas de não agendamento. **Exportar Excel** baixa o relatório de produção, só com números (sem dados de clientes). A primeira aba, **Resumo**, traz os números do mês e os destaques; depois vêm **Produção** (no formato da planilha mensal), **Por unidade**, **Por operadora**, **Evolução** (os últimos 6 meses de cada operadora), **Causas** e **Motivos**. Em cada aba dá para filtrar pelas setinhas do cabeçalho, e a impressão já sai numa folha deitada.
 
+Se o mês escolhido ainda não tem ligações (por exemplo, no primeiro dia do mês), o Dashboard explica o motivo e mostra um botão para o **último mês com ligações**, com quantos clientes e agendados ele teve. Com filtros de unidade ou operadora escolhidos, aparece também **Limpar filtros**.
+
 Como cada número é contado: [regras-de-negocio.md, seção 5.1](regras-de-negocio.md#51-como-o-sistema-conta-o-mês-etapa-10).
 
 ---

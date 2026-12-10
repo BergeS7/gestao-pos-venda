@@ -166,6 +166,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 - [x] % concluídos da base por unidade
 - [x] Causas de "falou e não agendou" por operadora × unidade, com %
 - [x] Gráficos com `react-chartjs-2` e filtros por mês, unidade e operadora (guardados na URL)
+- [x] Mês sem ligações: aviso com o motivo, botão para o último mês com ligações e "Limpar filtros"
 - [x] Exportar o relatório em Excel (`exceljs`, sem dados de clientes)
 - [x] Planilhas com visual único (`lib/planilha.ts`): cor da marca, quem gerou e quando, filtros, linhas alternadas, total, filtro por coluna, barras nas taxas e pronta para imprimir; abas novas **Resumo**, **Evolução** e **Motivos**
 - [x] Regra do mês documentada em [docs/regras-de-negocio.md](docs/regras-de-negocio.md) (seção 5.1) e conferida com um mês fictício feito à mão (`npm run test` em `apps/api`)
@@ -175,7 +176,7 @@ Reproduzir o relatório mensal de produção que hoje é feito à mão:
 ---
 
 ## Etapa 11 — Qualidade e publicação
-- [x] Testes automáticos com `vitest` nos dois apps (138 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos, ataques)
+- [x] Testes automáticos com `vitest` nos dois apps (140 testes: relatório, datas, CSV, validações, limite de login, permissões, senhas, formatos, ataques)
 - [x] Testes da regra de cruzamento, a parte mais crítica (`services/importacao/cruzamento.test.ts` com os arquivos de `db/seed/`, mais os testes de rota da importação)
 - [x] Lint e Prettier nos dois apps. O lint usa **oxlint** em vez de ESLint: o plugin de TypeScript do ESLint ainda não funciona com o TypeScript 7 (compilador nativo) usado no projeto; o oxlint aplica as mesmas regras. Avisos bloqueiam o `npm run check`
 - [x] Rotina de backup do banco (`npm run db:backup`) e teste de restauração (`npm run db:testar-backup`), testados localmente
